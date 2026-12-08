@@ -204,6 +204,7 @@
   let audioCtx = null;
   let mediaSource = null;
   let scriptProcessor = null;
+  let silentGain = null;
   let leftChunks = [];
   let rightChunks = [];
   let recordedSampleRate = 44100;
@@ -474,6 +475,10 @@
       scriptProcessor.onaudioprocess = null;
       scriptProcessor = null;
     }
+    if (silentGain) {
+      silentGain.disconnect();
+      silentGain = null;
+    }
     if (mediaSource) {
       mediaSource.disconnect();
       mediaSource = null;
@@ -508,6 +513,18 @@
 
     const leftSamples = mergeBuffers(lChunks);
     const rightSamples = mergeBuffers(rChunks);
+
+    let maxAmp = 0;
+    for (let i = 0; i < leftSamples.length; i += 50) {
+      const a = Math.abs(leftSamples[i]);
+      if (a > maxAmp) maxAmp = a;
+    }
+    if (maxAmp < 0.0005) {
+      setRecordStatus('⚠️ 錄到的檔案是靜音！請在彈出視窗改揀「整個螢幕」並開啟「同時分享系統音訊」（切勿揀「分頁」）。');
+      alert('偵測到錄音為靜音！\n原因：Windows 廣東話語音經系統發聲，揀「此分頁」會錄唔到聲。\n\n請再按一次，改揀「整個螢幕」並開啟「同時分享系統音訊」！');
+      return;
+    }
+
     const wavBlob = encodeWAV(leftSamples, rightSamples, sampleRate);
 
     const now = new Date();
@@ -549,7 +566,7 @@
       return;
     }
 
-    setRecordStatus('📢 請在彈出視窗選擇「此分頁（廣東話文章語音朗讀器）」並確認開啟「同時分享分頁音訊」...');
+    setRecordStatus('📢 重要：請在彈出視窗揀最右邊「整個螢幕」➔ 撳一下螢幕圖示 ➔ 開啟「同時分享系統音訊」再按分享！');
 
     try {
       displayStream = await navigator.mediaDevices.getDisplayMedia({
@@ -559,14 +576,14 @@
           noiseSuppression: false,
           autoGainControl: false
         },
-        preferCurrentTab: true
+        systemAudio: 'include'
       });
 
       const audioTracks = displayStream.getAudioTracks();
       if (!audioTracks.length) {
         cleanupAudioCapture();
-        setRecordStatus('⚠️ 偵測不到音訊！請再按一次，並在彈出視窗勾選「同時分享分頁音訊」。');
-        alert('你未勾選「同時分享分頁音訊」，所以錄不到聲音。\n請再按一次「錄製並輸出 WAV」，選擇「此分頁」並開啟音訊開關！');
+        setRecordStatus('⚠️ 偵測不到系統音訊！請再按一次，揀「整個螢幕」並開啟「同時分享系統音訊」。');
+        alert('你未開啟「同時分享系統音訊」，所以錄不到聲音。\n請再按一次「錄製並輸出 WAV」，揀「整個螢幕」並開啟系統音訊開關！');
         return;
       }
 
@@ -588,8 +605,11 @@
         rightChunks.push(new Float32Array(rightChannel));
       };
 
+      silentGain = audioCtx.createGain();
+      silentGain.gain.value = 0;
       mediaSource.connect(scriptProcessor);
-      scriptProcessor.connect(audioCtx.destination);
+      scriptProcessor.connect(silentGain);
+      silentGain.connect(audioCtx.destination);
 
       isRecordingWav = true;
       recordWavBtn.textContent = '⏹ 停止錄製並輸出 WAV';
