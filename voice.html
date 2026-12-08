@@ -45,6 +45,33 @@
   button.primary:hover { background: #0077ee; }
   button.paused { background: #d97706; border-color: #f59e0b; font-weight: bold; }
   button.danger { background: #7f1d1d; border-color: #991b1b; }
+  button.record { background: #15803d; border-color: #16a34a; font-weight: bold; }
+  button.record:hover { background: #16a34a; }
+  button.recording { background: #dc2626; border-color: #ef4444; font-weight: bold; animation: pulseRec 1.2s infinite; }
+  @keyframes pulseRec {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.65; }
+  }
+  .record-status {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    background: #1e293b;
+    border-left: 4px solid #38bdf8;
+    color: #e2e8f0;
+    display: none;
+  }
+  .record-status.is-rec {
+    background: #450a0a;
+    border-left-color: #ef4444;
+    color: #fecaca;
+  }
+  .record-status.is-done {
+    background: #052e16;
+    border-left-color: #22c55e;
+    color: #bbf7d0;
+  }
 
   .input-box {
     background: #1a1a1a;
@@ -135,6 +162,7 @@
   <div class="input-actions">
     <div class="btn-group">
       <button class="primary" id="loadAndPlayBtn">載入並立即朗讀</button>
+      <button class="record" id="recordWavBtn">🎙️ 錄製並輸出 WAV</button>
       <button id="pasteBtn">📋 貼上</button>
       <button class="danger" id="clearBtn">清空</button>
     </div>
@@ -143,6 +171,7 @@
       自動過濾符號 (** / ### / ---)
     </label>
   </div>
+  <div id="recordStatus" class="record-status"></div>
 </div>
 
 <div id="content">
@@ -161,12 +190,22 @@
   const clearBtn = document.getElementById('clearBtn');
   const cleanMarkdown = document.getElementById('cleanMarkdown');
   const contentDiv = document.getElementById('content');
+  const recordWavBtn = document.getElementById('recordWavBtn');
+  const recordStatus = document.getElementById('recordStatus');
 
   let paragraphs = [];
   let currentIndex = 0;
   let isPlaying = false;
   let isPaused = false;
   let speakSessionId = 0;
+  let isRecordingWav = false;
+  let displayStream = null;
+  let audioCtx = null;
+  let mediaSource = null;
+  let scriptProcessor = null;
+  let leftChunks = [];
+  let rightChunks = [];
+  let recordedSampleRate = 44100;
 
   function loadVoices() {
     const voices = synth.getVoices();
@@ -250,7 +289,14 @@
 
   function speakParagraph(index) {
     if (index >= paragraphs.length) {
-      stopSpeech();
+      if (isRecordingWav) {
+        setTimeout(() => {
+          finishRecordingAndDownloadWav();
+          stopSpeech();
+        }, 450);
+      } else {
+        stopSpeech();
+      }
       return;
     }
 
@@ -317,7 +363,12 @@
   }
 
   playPauseBtn.onclick = togglePlayPause;
-  stopBtn.onclick = stopSpeech;
+  stopBtn.onclick = () => {
+    if (isRecordingWav) {
+      finishRecordingAndDownloadWav();
+    }
+    stopSpeech();
+  };
 
   loadAndPlayBtn.onclick = () => {
     stopSpeech();
@@ -353,6 +404,217 @@
     paragraphs = [];
     contentDiv.innerHTML = '<div class="placeholder">貼上文章後按「載入並立即朗讀」，點擊任何段落可直接跳轉或暫停／繼續。</div>';
   };
+
+  function setRecordStatus(msg, type = '') {
+    if (!msg) {
+      recordStatus.style.display = 'none';
+      recordStatus.textContent = '';
+      recordStatus.className = 'record-status';
+      return;
+    }
+    recordStatus.style.display = 'block';
+    recordStatus.textContent = msg;
+    recordStatus.className = 'record-status' + (type ? ' ' + type : '');
+  }
+
+  function mergeBuffers(chunks) {
+    const totalLength = chunks.reduce((sum, arr) => sum + arr.length, 0);
+    const result = new Float32Array(totalLength);
+    let offset = 0;
+    for (const chunk of chunks) {
+      result.set(chunk, offset);
+      offset += chunk.length;
+    }
+    return result;
+  }
+
+  function encodeWAV(leftSamples, rightSamples, sampleRate) {
+    const numChannels = 2;
+    const length = leftSamples.length;
+    const buffer = new ArrayBuffer(44 + length * numChannels * 2);
+    const view = new DataView(buffer);
+
+    function writeString(offset, str) {
+      for (let i = 0; i < str.length; i++) {
+        view.setUint8(offset + i, str.charCodeAt(i));
+      }
+    }
+
+    writeString(0, 'RIFF');
+    view.setUint32(4, 36 + length * numChannels * 2, true);
+    writeString(8, 'WAVE');
+    writeString(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * numChannels * 2, true);
+    view.setUint16(32, numChannels * 2, true);
+    view.setUint16(34, 16, true);
+    writeString(36, 'data');
+    view.setUint32(40, length * numChannels * 2, true);
+
+    let offset = 44;
+    for (let i = 0; i < length; i++) {
+      const l = Math.max(-1, Math.min(1, leftSamples[i]));
+      const r = Math.max(-1, Math.min(1, rightSamples[i]));
+      view.setInt16(offset, l < 0 ? l * 0x8000 : l * 0x7FFF, true);
+      offset += 2;
+      view.setInt16(offset, r < 0 ? r * 0x8000 : r * 0x7FFF, true);
+      offset += 2;
+    }
+
+    return new Blob([view], { type: 'audio/wav' });
+  }
+
+  function cleanupAudioCapture() {
+    if (scriptProcessor) {
+      scriptProcessor.disconnect();
+      scriptProcessor.onaudioprocess = null;
+      scriptProcessor = null;
+    }
+    if (mediaSource) {
+      mediaSource.disconnect();
+      mediaSource = null;
+    }
+    if (audioCtx) {
+      audioCtx.close().catch(() => {});
+      audioCtx = null;
+    }
+    if (displayStream) {
+      displayStream.getTracks().forEach(t => t.stop());
+      displayStream = null;
+    }
+    isRecordingWav = false;
+    recordWavBtn.textContent = '🎙️ 錄製並輸出 WAV';
+    recordWavBtn.className = 'record';
+  }
+
+  function finishRecordingAndDownloadWav() {
+    if (!isRecordingWav) return;
+    const lChunks = leftChunks;
+    const rChunks = rightChunks;
+    const sampleRate = recordedSampleRate;
+    leftChunks = [];
+    rightChunks = [];
+
+    cleanupAudioCapture();
+
+    if (!lChunks.length) {
+      setRecordStatus('⚠️ 未錄到聲音資料，請確認有勾選「同時分享分頁音訊」。');
+      return;
+    }
+
+    const leftSamples = mergeBuffers(lChunks);
+    const rightSamples = mergeBuffers(rChunks);
+    const wavBlob = encodeWAV(leftSamples, rightSamples, sampleRate);
+
+    const now = new Date();
+    const ts = now.getFullYear().toString() +
+      String(now.getMonth() + 1).padStart(2, '0') +
+      String(now.getDate()).padStart(2, '0') + '_' +
+      String(now.getHours()).padStart(2, '0') +
+      String(now.getMinutes()).padStart(2, '0') +
+      String(now.getSeconds()).padStart(2, '0');
+    const filename = `cantonese_voice_${ts}.wav`;
+
+    const url = URL.createObjectURL(wavBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+    setRecordStatus(`✅ WAV 檔案已自動下載：${filename}`, 'is-done');
+  }
+
+  async function startRecordWav() {
+    if (isRecordingWav) {
+      finishRecordingAndDownloadWav();
+      stopSpeech();
+      return;
+    }
+
+    stopSpeech();
+    if (!parseArticle()) {
+      alert('請先在上方輸入框貼上你想轉成 WAV 的文字！');
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      alert('此瀏覽器不支援分頁錄音功能，請改用電腦版 Chrome 或 Edge 瀏覽器開啟。');
+      return;
+    }
+
+    setRecordStatus('📢 請在彈出視窗選擇「此分頁（廣東話文章語音朗讀器）」並確認開啟「同時分享分頁音訊」...');
+
+    try {
+      displayStream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        },
+        preferCurrentTab: true
+      });
+
+      const audioTracks = displayStream.getAudioTracks();
+      if (!audioTracks.length) {
+        cleanupAudioCapture();
+        setRecordStatus('⚠️ 偵測不到音訊！請再按一次，並在彈出視窗勾選「同時分享分頁音訊」。');
+        alert('你未勾選「同時分享分頁音訊」，所以錄不到聲音。
+請再按一次「錄製並輸出 WAV」，選擇「此分頁」並開啟音訊開關！');
+        return;
+      }
+
+      const audioOnlyStream = new MediaStream(audioTracks);
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+      recordedSampleRate = audioCtx.sampleRate;
+      leftChunks = [];
+      rightChunks = [];
+
+      mediaSource = audioCtx.createMediaStreamSource(audioOnlyStream);
+      scriptProcessor = audioCtx.createScriptProcessor(4096, 2, 2);
+      scriptProcessor.onaudioprocess = (e) => {
+        if (!isRecordingWav) return;
+        leftChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+        const rightChannel = e.inputBuffer.numberOfChannels > 1
+          ? e.inputBuffer.getChannelData(1)
+          : e.inputBuffer.getChannelData(0);
+        rightChunks.push(new Float32Array(rightChannel));
+      };
+
+      mediaSource.connect(scriptProcessor);
+      scriptProcessor.connect(audioCtx.destination);
+
+      isRecordingWav = true;
+      recordWavBtn.textContent = '⏹ 停止錄製並輸出 WAV';
+      recordWavBtn.className = 'recording';
+      setRecordStatus('🔴 正在錄製語音中... 朗讀完成後會自動下載 WAV 檔案！', 'is-rec');
+
+      displayStream.getVideoTracks()[0].onended = () => {
+        if (isRecordingWav) {
+          finishRecordingAndDownloadWav();
+          stopSpeech();
+        }
+      };
+
+      setTimeout(() => {
+        if (isRecordingWav) {
+          speakParagraph(0);
+        }
+      }, 300);
+    } catch (err) {
+      cleanupAudioCapture();
+      setRecordStatus('已取消錄製。');
+    }
+  }
+
+  recordWavBtn.onclick = startRecordWav;
 </script>
 </body>
 </html>
