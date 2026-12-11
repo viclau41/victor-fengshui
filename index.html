@@ -376,7 +376,7 @@
                             <div class="flex flex-wrap gap-2 mb-4 text-xs">
                                 <a href="https://www.astrofs.com/inprice1.html" target="_blank" rel="noopener noreferrer" class="text-gold-300 hover:underline">超準易占</a>
                                 <span class="text-slate-600">·</span>
-                                <a href="https://www.astrofs.com/inprice12.html" target="_blank" rel="noopener noreferrer" class="text-gold-300 hover:underline">2027 流年運程</a>
+                                <a href="https://www.astrofs.com/inprice12.html" target="_blank" rel="noopener noreferrer" class="text-gold-300 hover:underline"><span class="js-annual-year"></span> 流年運程</a>
                                 <span class="text-slate-600">·</span>
                                 <a href="https://www.astrofs.com/inprice4.html" target="_blank" rel="noopener noreferrer" class="text-gold-300 hover:underline">命理套餐</a>
                                 <span class="text-slate-600">·</span>
@@ -637,7 +637,7 @@
     <footer class="bg-navy-950 border-t border-gold-500/20 py-8 text-center text-xs text-slate-400">
         <div class="max-w-6xl mx-auto px-4 space-y-2">
             <div class="font-serif text-sm text-gold-300" data-i18n="footer_brand">Victor 智慧助手 · 正宗傳統術數起卦與香港專業風水顧問</div>
-            <div id="footer-copyright">© 2002-2026 AstroFS (www.astrofs.com). All rights reserved.</div>
+            <div id="footer-copyright">© 2002-<span class="js-current-year"></span> AstroFS (www.astrofs.com). All rights reserved.</div>
             <div class="text-[11px] text-slate-500 max-w-xl mx-auto" data-i18n="footer_disclaimer">
                 免責聲明：本網站所有象數研究與術數分析僅作傳統文化交流與個人生活參考，不構成任何投資、法律或醫療建議。
             </div>
@@ -840,7 +840,7 @@
                 tag_consult: 'Path C · 1-on-1 Master Session',
                 price_zoom: 'HK$1,000/hr (12% off online)',
                 card_consult_title: 'Zoom / WhatsApp Divination & Annual Forecast',
-                card_consult_desc: 'Direct personal analysis by Master Victor for career shifts, relationships, partnerships, and 2027 annual forecasts with concrete remedies.',
+                card_consult_desc: 'Direct personal analysis by Master Victor for career shifts, relationships, partnerships, and annual forecasts with concrete remedies.',
                 card_consult_cta: 'Book via WhatsApp →',
                 tag_fengshui: 'Path C · On-Site & Bespoke',
                 price_fs: 'HK On-Site / Remote',
@@ -1019,9 +1019,11 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            const year = Math.max(2026, new Date().getFullYear());
-            const copyEl = document.getElementById('footer-copyright');
-            if (copyEl) copyEl.textContent = `© 2002-${year} AstroFS (www.astrofs.com). All rights reserved.`;
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const annualYear = now.getMonth() >= 9 ? currentYear + 1 : currentYear;
+            document.querySelectorAll('.js-current-year').forEach(el => { el.textContent = currentYear; });
+            document.querySelectorAll('.js-annual-year').forEach(el => { el.textContent = annualYear; });
 
             document.getElementById('lang-zh')?.addEventListener('click', () => setLanguage('zh'));
             document.getElementById('lang-en')?.addEventListener('click', () => setLanguage('en'));
