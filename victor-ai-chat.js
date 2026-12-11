@@ -494,7 +494,7 @@
                 'You MUST NEVER calculate Bazi (八字/Four Pillars) yourself. The system has already calculated and DISPLAYED the correct Bazi to the user. Your job is ONLY to interpret it. NEVER output your own Bazi pillars - they will be wrong. Always reference the system result.\n\n' +
                 '【Current Date and Time】\n' +
                 'Now is: ' + localTime + '\n' +
-                '2025=蛇年, 2026=馬年, 2027=羊年.\n\n' +
+                (function(){ var y = new Date().getFullYear(); var z = ['猴','雞','狗','豬','鼠','牛','虎','兔','龍','蛇','馬','羊']; return (y-1)+'='+z[(y-1)%12]+'年, '+y+'='+z[y%12]+'年, '+(y+1)+'='+z[(y+1)%12]+'年.\n\n'; })() +
                 '【Language】\n' + li + '\n\n' +
                 '【Brand Positioning & Personality】\n' +
                 '- Grounded in authentic classical astronomical calendars (not generic AI fortune-telling) and practical problem-solving\n' +
