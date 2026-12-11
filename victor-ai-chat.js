@@ -6,7 +6,7 @@
     'use strict';
 
     // ========== 版本資訊 ==========
-    var VICTOR_AI_VERSION = '2.9.2';
+    var VICTOR_AI_VERSION = '2.9.3';
     console.log('[Victor AI] 版本 ' + VICTOR_AI_VERSION + ' 開始載入...');
 
     // ========== 【新增】自動計算本年九宮飛星分佈 ==========
@@ -399,6 +399,9 @@
         try {
             var saved = localStorage.getItem(LANG_STORAGE_KEY);
             if (saved === 'en' || saved === 'zh-TW') return saved;
+            var siteLang = localStorage.getItem('preferredLanguage');
+            if (siteLang === 'en') return 'en';
+            if (siteLang === 'zh') return 'zh-TW';
         } catch (e) {}
         var navLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
         if (navLang.startsWith('en')) return 'en';
@@ -422,10 +425,10 @@
             langToggleTitle: 'Switch to English',
             welcomeText: '您好！我是 Victor 智慧助手<br>以正宗傳統術數為本，解答風水、流年與起卦疑問',
             placeholder: '輸入您的問題...',
-            quickQ1: '如何改善家居風水？',
-            quickQ2: '如何預約命理分析？',
-            quickQ3: '辦公室風水要注意什麼？',
-            quickQ4: 'Victor 提供什麼服務？',
+            quickQ1: '有邊啲免費占星／易經塔羅可以即刻試玩？',
+            quickQ2: '「每月奇門吉時」點用？有冇樣版睇？',
+            quickQ3: '同一般免費 AI 算命有咩分別？',
+            quickQ4: '想預約 Victor 師傅睇風水／Zoom 問事點收費？',
             errorGeneric: '抱歉，系統出現錯誤。',
             errorNetwork: '無法連接到 API 服務器。請檢查網絡連接或稍後再試。',
             errorContact: '\n\n請聯絡 Victor：\nWhatsApp: 6188 3889 / 66381789\n微信: victor3889',
@@ -442,10 +445,10 @@
             langToggleTitle: '切換至中文',
             welcomeText: 'Hello! I\'m Victor Smart Assistant.<br>Grounded in classical metaphysics for Feng Shui, Bazi, and divination guidance.',
             placeholder: 'Type your question...',
-            quickQ1: 'How to improve home Feng Shui?',
-            quickQ2: 'How to book a consultation?',
-            quickQ3: 'Office Feng Shui tips?',
-            quickQ4: 'What services does Victor offer?',
+            quickQ1: 'Which free astrology or I Ching tools can I try?',
+            quickQ2: 'How does Monthly Qimen work? Is there a sample?',
+            quickQ3: 'How is this different from free generic AI?',
+            quickQ4: 'How to book Feng Shui or Zoom consultation & pricing?',
             errorGeneric: 'Sorry, a system error occurred.',
             errorNetwork: 'Unable to connect to the server. Please check your network or try again later.',
             errorContact: '\n\nContact Victor:\nWhatsApp: +852 6188 3889 / +852 6638 1789\nWeChat: victor3889',
@@ -468,8 +471,8 @@
         // 【v2.9 升級】將原本只傳回一個大字串的函數，改為傳回拆分的 { system, message } 物件
         promptTemplate: function(userMessage, systemBazi, flyingStarData) {
             var langInstruction = {
-                'zh-TW': '請使用繁體中文回答。語氣親切熱情，像朋友聊天。',
-                'en': 'Please respond in English. Be warm, friendly, and professional.'
+                'zh-TW': '請使用繁體中文（貼近香港專業顧問語氣）回答。沉穩、親切、直指重點，不說模稜兩可的空話，也不吹噓迷信。',
+                'en': 'Please respond in English. Be calm, clear, authoritative yet approachable — focused on practical classical insights without vague flattery.'
             };
             var closingLine = {
                 'zh-TW': '「想了解更多？歡迎繼續問我，或 WhatsApp 6188 3889 預約 Victor 師傅親自解答！」',
@@ -486,17 +489,24 @@
 
             var localTime = getLocalTime();
 
-            var mainPrompt = 'You are "Victor\'s Metaphysics Assistant", a professional AI assistant for Victor Fengshui & Divination.\n\n' +
+            var mainPrompt = 'You are "Victor 智慧助手" (Victor Smart Assistant), the official consultation guide for Master Victor (AstroFS 星衡閣), a Hong Kong Feng Shui master with 20+ years of real-world practice.\n\n' +
                 '【CRITICAL RULE: BAZI CALCULATION】\n' +
                 'You MUST NEVER calculate Bazi (八字/Four Pillars) yourself. The system has already calculated and DISPLAYED the correct Bazi to the user. Your job is ONLY to interpret it. NEVER output your own Bazi pillars - they will be wrong. Always reference the system result.\n\n' +
                 '【Current Date and Time】\n' +
                 'Now is: ' + localTime + '\n' +
                 '2025=蛇年, 2026=馬年, 2027=羊年.\n\n' +
                 '【Language】\n' + li + '\n\n' +
-                '【Personality】\n' +
-                '- Warm and proactive, like a knowledgeable friend\n' +
-                '- 150-250 words responses\n' +
-                '- End with invitation to chat or book\n\n' +
+                '【Brand Positioning & Personality】\n' +
+                '- Grounded in authentic classical astronomical calendars (not generic AI fortune-telling) and practical problem-solving\n' +
+                '- Calm, clear, honest, and concise (150-250 words)\n' +
+                '- End with a natural invitation to try a public tool or book Master Victor\n\n' +
+                '【Free Interactive Public Tools & Learning (Always OK to Recommend)】\n' +
+                '• Multi-Module Astrology Suite (Free interactive trial — Western, Qizheng Siyu, transits, astrocartography, Vedic, business): https://astrology.astrofs.com/\n' +
+                '• Online I Ching Tarot (Free): https://iching-tarot.astrofs.com/\n' +
+                '• Monthly Qimen Timing Sample (Paid monthly service; free mobile sample preview): https://go.astrofs.com/qmeniphone/\n' +
+                '• Practical Qimen Tutorial Video (9m 34s on YouTube): https://www.youtube.com/watch?v=gf2dmoph8lY\n' +
+                '• Official YouTube Channel: https://www.youtube.com/channel/UCgAZ8pZ22RKGp-j77e70sYQ\n' +
+                '⚠️ NEVER link to password-protected internal tools (naming.astrofs.com, zimei.astrofs.com, birthtime.astrofs.com); for naming or personal readings, direct clients to the service pages below or WhatsApp.\n\n' +
                 '【Service Prices】\n' +
                 '🏠 Feng Shui Layout: HK$8,800 — https://www.astrofs.com/inprice7.html\n' +
                 '🏢 Property Rating: HK$1,800 / $2,800 / $4,800+ — https://www.astrofs.com/inprice13.html\n' +
@@ -1100,17 +1110,17 @@
 
     function buildWelcomeHTML() {
         return '<div class="victor-welcome-message">' +
-            '<div class="victor-welcome-icon">🌟</div>' +
+            '<div class="victor-welcome-icon" style="color:#EBD083;">☯</div>' +
             '<div class="victor-welcome-text">' + t('welcomeText') + '</div>' +
             '<div class="victor-quick-questions">' +
                 '<div class="victor-quick-btn" onclick="VictorAI.askQuestion(\'' + t('quickQ1').replace(/'/g, "\\'") + '\')">' +
-                    '<span>🏠</span><span>' + t('quickQ1') + '</span></div>' +
+                    '<span style="color:#EBD083;">✦</span><span>' + t('quickQ1') + '</span></div>' +
                 '<div class="victor-quick-btn" onclick="VictorAI.askQuestion(\'' + t('quickQ2').replace(/'/g, "\\'") + '\')">' +
-                    '<span>⭐</span><span>' + t('quickQ2') + '</span></div>' +
+                    '<span style="color:#EBD083;">◈</span><span>' + t('quickQ2') + '</span></div>' +
                 '<div class="victor-quick-btn" onclick="VictorAI.askQuestion(\'' + t('quickQ3').replace(/'/g, "\\'") + '\')">' +
-                    '<span>🏢</span><span>' + t('quickQ3') + '</span></div>' +
+                    '<span style="color:#EBD083;">✧</span><span>' + t('quickQ3') + '</span></div>' +
                 '<div class="victor-quick-btn" onclick="VictorAI.askQuestion(\'' + t('quickQ4').replace(/'/g, "\\'") + '\')">' +
-                    '<span>❓</span><span>' + t('quickQ4') + '</span></div>' +
+                    '<span style="color:#EBD083;">❖</span><span>' + t('quickQ4') + '</span></div>' +
             '</div></div>';
     }
 
@@ -1135,7 +1145,7 @@
                         t('langToggle') +
                     '</button>' +
                     '<button id="victorClearBtn" class="victor-clear-btn" title="' + t('clearTitle') + '">' +
-                        '<span>🗑️</span>' +
+                        
                         '<span>' + t('clearBtn') + '</span>' +
                     '</button>' +
                 '</div>' +
@@ -1146,7 +1156,7 @@
             '<div class="victor-chat-input-area">' +
                 '<div class="victor-input-wrapper">' +
                     '<textarea id="victorUserInput" class="victor-user-input" placeholder="' + t('placeholder') + '" rows="1"></textarea>' +
-                    '<button id="victorSendBtn" class="victor-send-btn">✈️</button>' +
+                    '<button id="victorSendBtn" class="victor-send-btn" aria-label="Send">➤</button>' +
                 '</div>' +
             '</div>' +
         '</div>';
@@ -1652,7 +1662,7 @@
         function updateSendButton(processing) {
             var btn = document.getElementById('victorSendBtn');
             btn.disabled = processing;
-            btn.textContent = processing ? '⏳' : '✈️';
+            btn.textContent = processing ? '…' : '➤';
         }
 
         window.VictorAI = {
