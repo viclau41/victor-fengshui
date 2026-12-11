@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-HK" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>銀行及轉帳付款｜Victor 智慧助手・香港專業風水師 | AstroFS</title>
+    <meta name="description" content="Victor 專業風水師（AstroFS 星衡閣）官方付款及轉帳資料：支援 PayMe、FPS 轉數快 QR Code、中國銀行、匯豐銀行、支付寶、微信支付及 PayPal，一鍵複製戶口號碼。">
+    <link rel="canonical" href="https://www.astrofs.com/bank.html">
+    <meta property="og:title" content="銀行及轉帳付款｜Victor 專業風水師 | AstroFS">
+    <meta property="og:description" content="支援 PayMe / FPS 轉數快、中銀、匯豐、支付寶、微信支付及 PayPal 付款，轉帳後可一鍵 WhatsApp 傳送入數紙核對。">
+    <meta property="og:url" content="https://www.astrofs.com/bank.html">
+    <meta property="og:type" content="website">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+        if (window.tailwind) {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            navy: {
+                                950: '#070D19',
+                                900: '#0C1628',
+                                800: '#13223D',
+                                700: '#1D3357'
+                            },
+                            gold: {
+                                200: '#F6E6B4',
+                                300: '#EBD083',
+                                400: '#E5C56B',
+                                500: '#D4AF37',
+                                600: '#B59024'
+                            }
+                        },
+                        fontFamily: {
+                            sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                            serif: ['"Noto Serif TC"', 'Georgia', 'serif']
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070D19;
+            color: #F1F5F9;
+        }
+        .gold-border {
+            border: 1px solid rgba(212, 175, 55, 0.28);
+        }
+        .gold-border-strong {
+            border: 1px solid rgba(212, 175, 55, 0.55);
+        }
+        .card-surface {
+            background: linear-gradient(160deg, rgba(19, 34, 61, 0.9) 0%, rgba(11, 21, 40, 0.97) 100%);
+        }
+        .bank-plate {
+            background:
+                radial-gradient(circle at 90% 15%, rgba(212, 175, 55, 0.14) 0%, transparent 45%),
+                linear-gradient(155deg, rgba(22, 39, 70, 0.94) 0%, rgba(10, 19, 36, 0.98) 100%);
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #E5C56B 0%, #D4AF37 55%, #B59024 100%);
+            color: #070D19;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        .gold-btn:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 8px 24px rgba(212, 175, 55, 0.32);
+            transform: translateY(-1px);
+        }
+        .hero-glow {
+            background:
+                radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 15% 80%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #0C1628 0%, #070D19 100%);
+        }
+        .acct-num {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.06em;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-500 selection:text-navy-950">
+
+    <!-- Unified Deep-Navy & Gold Navigation -->
+    <header class="sticky top-0 z-40 bg-navy-950/90 backdrop-blur-md border-b border-gold-500/20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <a href="https://www.astrofs.com/" class="flex items-center gap-2.5 group shrink-0">
+                <span class="w-9 h-9 rounded-full gold-border-strong bg-navy-900 flex items-center justify-center text-gold-400">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <circle cx="12" cy="12" r="9.5"/>
+                        <path d="M12 2.5a4.75 4.75 0 0 1 0 9.5a4.75 4.75 0 0 0 0 9.5"/>
+                        <circle cx="12" cy="7.25" r="1.2" fill="currentColor" stroke="none"/>
+                        <circle cx="12" cy="16.75" r="1.2" fill="none"/>
+                    </svg>
+                </span>
+                <div class="leading-tight">
+                    <div class="font-serif font-bold text-base sm:text-lg text-gold-300 tracking-wide" data-i18n="brand_name">Victor 智慧助手</div>
+                    <div class="text-[10px] sm:text-[11px] text-slate-400 tracking-widest uppercase">AstroFS · 星衡閣</div>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+                <a href="https://www.astrofs.com/" class="hover:text-gold-300 transition-colors" data-i18n="nav_home">首頁</a>
+                <a id="nav-hex-desktop" href="https://hexagram.astrofs.com/?lang=zh-TW" target="_blank" rel="noopener noreferrer" class="hover:text-gold-300 transition-colors" data-i18n="nav_hexagram">網上起卦</a>
+                <a href="https://www.astrofs.com/inprice1.html" class="hover:text-gold-300 transition-colors" data-i18n="nav_services">風水收費服務</a>
+                <a href="https://www.astrofs.com/bank.html" class="text-gold-300 font-semibold" data-i18n="nav_bank">銀行及轉帳</a>
+                <a href="https://www.astrofs.com/aboutus.html" class="hover:text-gold-300 transition-colors" data-i18n="nav_contact">聯繫我們</a>
+            </nav>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="inline-flex items-center rounded-full bg-navy-900 gold-border p-0.5 text-xs font-medium" role="group" aria-label="語言切換">
+                    <button type="button" id="lang-zh" class="px-2.5 py-1 rounded-full transition-colors bg-gold-500 text-navy-950 font-bold">繁</button>
+                    <button type="button" id="lang-en" class="px-2.5 py-1 rounded-full transition-colors text-slate-300 hover:text-white">EN</button>
+                </div>
+
+                <a id="nav-cta-hexagram" href="https://hexagram.astrofs.com/?lang=zh-TW" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold gold-btn" data-i18n="nav_cta">
+                    立即起卦
+                </a>
+
+                <button type="button" id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-gold-300 hover:bg-navy-800" aria-label="開啟選單" aria-expanded="false">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-navy-900 border-t border-gold-500/20 px-4 py-4 space-y-2 text-sm">
+            <a href="https://www.astrofs.com/" class="block py-2 text-slate-200 hover:text-gold-300" data-i18n="nav_home">首頁</a>
+            <a id="nav-hex-mobile" href="https://hexagram.astrofs.com/?lang=zh-TW" target="_blank" rel="noopener noreferrer" class="block py-2 text-slate-200 hover:text-gold-300" data-i18n="nav_hexagram">網上起卦</a>
+            <a href="https://www.astrofs.com/inprice1.html" class="block py-2 text-slate-200 hover:text-gold-300" data-i18n="nav_services">風水收費服務</a>
+            <a href="https://www.astrofs.com/bank.html" class="block py-2 text-gold-300 font-semibold" data-i18n="nav_bank">銀行及轉帳</a>
+            <a href="https://www.astrofs.com/aboutus.html" class="block py-2 text-slate-200 hover:text-gold-300" data-i18n="nav_contact">聯繫我們</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- HERO HEADER -->
+        <section class="hero-glow border-b border-gold-500/20 py-12 sm:py-16">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-navy-950/85 gold-border text-gold-300 text-xs sm:text-sm font-medium mb-4">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span data-i18n="hero_badge">官方認證收款帳戶 · 一鍵複製免輸錯</span>
+                </div>
+                <h1 class="font-serif font-bold text-3xl sm:text-5xl text-white leading-tight mb-3" data-i18n="hero_title">
+                    銀行及轉帳付款資料
+                </h1>
+                <p class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed" data-i18n="hero_desc">
+                    支援香港 PayMe、FPS 轉數快、中國銀行、匯豐銀行，以及海外／內地支付寶、微信支付與 PayPal。轉帳完成後請截圖透過 WhatsApp 傳送予 Victor 師傅核對。
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 1: FEATURED PAYME / FPS QR CODE (MOST POPULAR IN HK) -->
+        <section class="py-10 sm:py-14 border-b border-gold-500/15">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6">
+                <div class="card-surface gold-border-strong rounded-3xl p-6 sm:p-8 shadow-2xl">
+                    <div class="flex flex-col md:flex-row items-center gap-7 sm:gap-10">
+                        <!-- QR Code Card -->
+                        <div class="shrink-0 flex flex-col items-center">
+                            <button type="button" id="open-qr-btn" class="group relative p-3 rounded-2xl bg-white shadow-2xl border-2 border-gold-400/80 hover:scale-[1.03] transition-transform cursor-pointer" aria-label="點擊放大 PayMe / FPS QR Code">
+                                <img src="https://www.astrofs.com/PayCode_1772421060894.jpg"
+                                     onerror="this.onerror=null;this.src='https://victor-fengshui.vercel.app/PayCode_1772421060894.jpg';"
+                                     alt="PayMe / FPS 轉數快收款 QR Code"
+                                     class="w-44 sm:w-48 h-auto rounded-lg block">
+                                <span class="mt-2 block text-[11px] font-bold text-navy-900 bg-gold-200/80 rounded-full py-1 px-2.5" data-i18n="qr_zoom_hint">
+                                    點擊放大二維碼
+                                </span>
+                            </button>
+                        </div>
+
+                        <!-- FPS / PayMe Info -->
+                        <div class="flex-1 w-full text-center md:text-left">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-300 text-xs font-bold mb-3" data-i18n="fps_badge">
+                                香港客戶最常用 · 即時過數
+                            </div>
+                            <h2 class="font-serif font-bold text-2xl sm:text-3xl text-white mb-2" data-i18n="fps_title">
+                                PayMe 或 FPS 轉數快
+                            </h2>
+                            <p class="text-sm text-slate-300 mb-5" data-i18n="fps_desc">
+                                直接用手機銀行 App 或 PayMe 掃描左側 QR Code，或複製以下電話號碼進行轉數快付款：
+                            </p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="rounded-2xl bg-navy-950/90 gold-border p-4 flex items-center justify-between gap-3">
+                                    <div class="text-left">
+                                        <div class="text-[11px] text-slate-400" data-i18n="fps_phone_1">轉數快 / PayMe 號碼 1</div>
+                                        <div class="acct-num text-xl font-bold text-gold-300">6638 1789</div>
+                                    </div>
+                                    <button type="button" data-copy="66381789" class="copy-btn px-3.5 py-2 rounded-xl text-xs font-bold gold-btn shrink-0" data-i18n="btn_copy">複製</button>
+                                </div>
+
+                                <div class="rounded-2xl bg-navy-950/90 gold-border p-4 flex items-center justify-between gap-3">
+                                    <div class="text-left">
+                                        <div class="text-[11px] text-slate-400" data-i18n="fps_phone_2">轉數快 / PayMe 號碼 2</div>
+                                        <div class="acct-num text-xl font-bold text-gold-300">6188 3889</div>
+                                    </div>
+                                    <button type="button" data-copy="61883889" class="copy-btn px-3.5 py-2 rounded-xl text-xs font-bold gold-btn shrink-0" data-i18n="btn_copy">複製</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: HONG KONG BANK ACCOUNTS -->
+        <section class="py-10 sm:py-14 border-b border-gold-500/15">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6">
+                <div class="mb-7">
+                    <div class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-1.5" data-i18n="bank_eyebrow">BANK TRANSFER · 香港銀行戶口</div>
+                    <h2 class="font-serif font-bold text-2xl sm:text-3xl text-white" data-i18n="bank_heading">銀行轉帳戶口</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Bank of China -->
+                    <div class="bank-plate gold-border-strong rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-xl">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 mb-5">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-11 h-11 rounded-2xl bg-gold-500/15 border border-gold-400/40 text-gold-300 flex items-center justify-center font-serif font-bold text-lg">中</span>
+                                    <div>
+                                        <div class="font-serif font-bold text-lg sm:text-xl text-white" data-i18n="boc_name">中國銀行 (香港)</div>
+                                        <div class="text-xs text-slate-400">Bank of China (Hong Kong)</div>
+                                    </div>
+                                </div>
+                                <span class="text-[11px] px-2.5 py-1 rounded-full bg-navy-950/80 border border-slate-700 text-slate-300">HKD</span>
+                            </div>
+
+                            <div class="rounded-2xl bg-navy-950/80 border border-gold-500/20 p-4 mb-4">
+                                <div class="text-[11px] text-slate-400 mb-1" data-i18n="lbl_acct_no">戶口號碼 Account No.</div>
+                                <div class="acct-num text-xl sm:text-2xl font-bold text-gold-300 break-all">012 358 1 008135 4</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
+                            <div>
+                                <div class="text-[11px] text-slate-400" data-i18n="lbl_holder">收款人名稱</div>
+                                <div class="text-sm font-semibold text-slate-200 tracking-wide">LAU C**** H****</div>
+                            </div>
+                            <button type="button" data-copy="01235810081354" class="copy-btn px-4 py-2 rounded-xl text-xs font-bold text-gold-300 border border-gold-400/50 hover:bg-gold-500/15 transition-colors shrink-0" data-i18n="btn_copy_acct">
+                                複製戶口號碼
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- HSBC -->
+                    <div class="bank-plate gold-border-strong rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-xl">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 mb-5">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-11 h-11 rounded-2xl bg-gold-500/15 border border-gold-400/40 text-gold-300 flex items-center justify-center font-serif font-bold text-lg">匯</span>
+                                    <div>
+                                        <div class="font-serif font-bold text-lg sm:text-xl text-white" data-i18n="hsbc_name">匯豐銀行</div>
+                                        <div class="text-xs text-slate-400">HSBC Hong Kong</div>
+                                    </div>
+                                </div>
+                                <span class="text-[11px] px-2.5 py-1 rounded-full bg-navy-950/80 border border-slate-700 text-slate-300">HKD</span>
+                            </div>
+
+                            <div class="rounded-2xl bg-navy-950/80 border border-gold-500/20 p-4 mb-4">
+                                <div class="text-[11px] text-slate-400 mb-1" data-i18n="lbl_acct_no">戶口號碼 Account No.</div>
+                                <div class="acct-num text-xl sm:text-2xl font-bold text-gold-300 break-all">145 7 039772</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
+                            <div>
+                                <div class="text-[11px] text-slate-400" data-i18n="lbl_holder">收款人名稱</div>
+                                <div class="text-sm font-semibold text-slate-200 tracking-wide">Leung S**** H****</div>
+                            </div>
+                            <button type="button" data-copy="1457039772" class="copy-btn px-4 py-2 rounded-xl text-xs font-bold text-gold-300 border border-gold-400/50 hover:bg-gold-500/15 transition-colors shrink-0" data-i18n="btn_copy_acct">
+                                複製戶口號碼
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: E-WALLETS & OVERSEAS PAYMENT -->
+        <section class="py-10 sm:py-14 border-b border-gold-500/15 bg-navy-900/45">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6">
+                <div class="mb-7">
+                    <div class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-1.5" data-i18n="ewallet_eyebrow">E-WALLETS & GLOBAL · 電子錢包與海外付款</div>
+                    <h2 class="font-serif font-bold text-2xl sm:text-3xl text-white" data-i18n="ewallet_heading">支付寶・微信支付・PayPal</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Alipay -->
+                    <div class="card-surface gold-border rounded-2xl p-6 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="font-serif font-bold text-lg text-white" data-i18n="method_alipay">支付寶</span>
+                                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">Alipay</span>
+                            </div>
+                            <div class="text-xs text-slate-400 mb-1" data-i18n="lbl_pay_acct">收款帳號</div>
+                            <div class="text-base font-bold text-gold-300 break-all">viclau41@hotmail.com</div>
+                        </div>
+                        <button type="button" data-copy="viclau41@hotmail.com" class="copy-btn w-full py-2.5 rounded-xl text-xs font-bold text-gold-300 border border-gold-400/45 hover:bg-gold-500/10 transition-colors" data-i18n="btn_copy_id">
+                            複製帳號
+                        </button>
+                    </div>
+
+                    <!-- WeChat Pay -->
+                    <div class="card-surface gold-border rounded-2xl p-6 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="font-serif font-bold text-lg text-white" data-i18n="method_wechat">微信支付</span>
+                                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">WeChat Pay</span>
+                            </div>
+                            <div class="text-xs text-slate-400 mb-1" data-i18n="lbl_wechat_id">微信收款 ID</div>
+                            <div class="text-base font-bold text-gold-300">victor3889</div>
+                        </div>
+                        <button type="button" data-copy="victor3889" class="copy-btn w-full py-2.5 rounded-xl text-xs font-bold text-gold-300 border border-gold-400/45 hover:bg-gold-500/10 transition-colors" data-i18n="btn_copy_id">
+                            複製帳號
+                        </button>
+                    </div>
+
+                    <!-- PayPal -->
+                    <div class="card-surface gold-border rounded-2xl p-6 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="font-serif font-bold text-lg text-white" data-i18n="method_paypal">PayPal</span>
+                                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30" data-i18n="tag_overseas">海外客戶</span>
+                            </div>
+                            <div class="text-xs text-slate-400 mb-1" data-i18n="lbl_pay_acct">收款帳號</div>
+                            <div class="text-base font-bold text-gold-300 break-all">viclau41@hotmail.com</div>
+                        </div>
+                        <button type="button" data-copy="viclau41@hotmail.com" class="copy-btn w-full py-2.5 rounded-xl text-xs font-bold text-gold-300 border border-gold-400/45 hover:bg-gold-500/10 transition-colors" data-i18n="btn_copy_id">
+                            複製帳號
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: POST-PAYMENT CONFIRMATION CTA -->
+        <section class="py-12 sm:py-16">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6">
+                <div class="card-surface gold-border-strong rounded-3xl p-6 sm:p-9 text-center">
+                    <div class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-2" data-i18n="step_eyebrow">NEXT STEP · 付款後核對</div>
+                    <h2 class="font-serif font-bold text-2xl sm:text-3xl text-white mb-3" data-i18n="step_heading">轉帳完成後，請傳送入數截圖予 Victor 師傅</h2>
+                    <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto mb-6 leading-relaxed" data-i18n="step_desc">
+                        完成轉帳後，請將入數紙或手機轉帳截圖發送至 WhatsApp <strong class="text-gold-300">6188 3889</strong>（或微信 <strong class="text-gold-300">victor3889</strong>），我們核對後會立即安排預約時間或發放起卦點數。
+                    </p>
+                    <div class="flex flex-col sm:flex-row justify-center gap-3">
+                        <a href="https://wa.me/85261883889?text=%E4%BD%A0%E5%A5%BD%20Victor%20%E5%B8%AB%E5%82%85%EF%BC%8C%E6%88%91%E5%B7%B2%E5%AE%8C%E6%88%90%E8%BD%89%E5%B8%B3%E4%BB%98%E6%AC%BE%EF%BC%8C%E7%8F%BE%E5%82%B3%E9%80%81%E5%85%A5%E6%95%B8%E6%88%AA%E5%9C%96%E6%A0%B8%E5%B0%8D%E3%80%82" target="_blank" rel="noopener noreferrer" class="gold-btn inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm sm:text-base" data-i18n="btn_send_receipt">
+                            WhatsApp 傳送入數紙（6188 3889）→
+                        </a>
+                        <a href="https://www.astrofs.com/aboutus.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm text-gold-300 border border-gold-400/50 hover:bg-navy-800 transition-colors" data-i18n="btn_contact_page">
+                            查看其他聯絡方式
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-950 border-t border-gold-500/20 py-8 text-center text-xs text-slate-400">
+        <div class="max-w-5xl mx-auto px-4 space-y-2">
+            <div class="font-serif text-sm text-gold-300" data-i18n="footer_brand">Victor 智慧助手 · 正宗傳統術數起卦與香港專業風水顧問</div>
+            <div id="footer-copyright">© 2002-2026 AstroFS (www.astrofs.com). All rights reserved.</div>
+            <div data-i18n="footer_addr">公司地址：香港銅鑼灣希慎道 8 號裕景商業中心 3 樓 ｜ 電話：6188 3889 ｜ 電郵：viclau41@gmail.com</div>
+        </div>
+    </footer>
+
+    <!-- QR Code Zoom Modal -->
+    <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+        <div class="w-full max-w-sm rounded-3xl bg-navy-900 gold-border-strong p-6 text-center shadow-2xl relative">
+            <button type="button" id="close-qr-btn" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-navy-800 text-slate-300 hover:text-white flex items-center justify-center" aria-label="關閉">✕</button>
+            <h3 id="qr-modal-title" class="font-serif font-bold text-xl text-gold-300 mb-1" data-i18n="modal_title">PayMe / FPS 轉數快</h3>
+            <p class="text-xs text-slate-400 mb-4" data-i18n="modal_sub">掃描以下 QR Code 即可付款</p>
+            <div class="bg-white p-3 rounded-2xl inline-block shadow-lg">
+                <img src="https://www.astrofs.com/PayCode_1772421060894.jpg"
+                     onerror="this.onerror=null;this.src='https://victor-fengshui.vercel.app/PayCode_1772421060894.jpg';"
+                     alt="PayMe / FPS 放大 QR Code"
+                     class="w-64 sm:w-72 h-auto rounded-lg block">
+            </div>
+            <div class="mt-4 text-xs text-slate-300">
+                FPS / PayMe: <span class="text-gold-300 font-bold">6638 1789</span> / <span class="text-gold-300 font-bold">6188 3889</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gold-500 text-navy-950 text-xs font-bold shadow-xl"></div>
+
+    <script>
+        const TRANSLATIONS = {
+            zh: {
+                brand_name: 'Victor 智慧助手',
+                nav_home: '首頁',
+                nav_hexagram: '網上起卦',
+                nav_services: '風水收費服務',
+                nav_bank: '銀行及轉帳',
+                nav_contact: '聯繫我們',
+                nav_cta: '立即起卦',
+                hero_badge: '官方認證收款帳戶 · 一鍵複製免輸錯',
+                hero_title: '銀行及轉帳付款資料',
+                hero_desc: '支援香港 PayMe、FPS 轉數快、中國銀行、匯豐銀行，以及海外／內地支付寶、微信支付與 PayPal。轉帳完成後請截圖透過 WhatsApp 傳送予 Victor 師傅核對。',
+                qr_zoom_hint: '點擊放大二維碼',
+                fps_badge: '香港客戶最常用 · 即時過數',
+                fps_title: 'PayMe 或 FPS 轉數快',
+                fps_desc: '直接用手機銀行 App 或 PayMe 掃描左側 QR Code，或複製以下電話號碼進行轉數快付款：',
+                fps_phone_1: '轉數快 / PayMe 號碼 1',
+                fps_phone_2: '轉數快 / PayMe 號碼 2',
+                btn_copy: '複製',
+                bank_eyebrow: 'BANK TRANSFER · 香港銀行戶口',
+                bank_heading: '銀行轉帳戶口',
+                boc_name: '中國銀行 (香港)',
+                hsbc_name: '匯豐銀行',
+                lbl_acct_no: '戶口號碼 Account No.',
+                lbl_holder: '收款人名稱',
+                btn_copy_acct: '複製戶口號碼',
+                ewallet_eyebrow: 'E-WALLETS & GLOBAL · 電子錢包與海外付款',
+                ewallet_heading: '支付寶・微信支付・PayPal',
+                method_alipay: '支付寶',
+                method_wechat: '微信支付',
+                method_paypal: 'PayPal',
+                tag_overseas: '海外客戶',
+                lbl_pay_acct: '收款帳號',
+                lbl_wechat_id: '微信收款 ID',
+                btn_copy_id: '複製帳號',
+                step_eyebrow: 'NEXT STEP · 付款後核對',
+                step_heading: '轉帳完成後，請傳送入數截圖予 Victor 師傅',
+                step_desc: '完成轉帳後，請將入數紙或手機轉帳截圖發送至 WhatsApp 6188 3889（或微信 victor3889），我們核對後會立即安排預約時間或發放起卦點數。',
+                btn_send_receipt: 'WhatsApp 傳送入數紙（6188 3889）→',
+                btn_contact_page: '查看其他聯絡方式',
+                modal_title: 'PayMe / FPS 轉數快',
+                modal_sub: '掃描以下 QR Code 即可付款',
+                footer_brand: 'Victor 智慧助手 · 正宗傳統術數起卦與香港專業風水顧問',
+                footer_addr: '公司地址：香港銅鑼灣希慎道 8 號裕景商業中心 3 樓 ｜ 電話：6188 3889 ｜ 電郵：viclau41@gmail.com'
+            },
+            en: {
+                brand_name: 'Victor Smart Assistant',
+                nav_home: 'Home',
+                nav_hexagram: 'Online Divination',
+                nav_services: 'Feng Shui Services',
+                nav_bank: 'Banking & Transfer',
+                nav_contact: 'Contact Us',
+                nav_cta: 'Start Divination',
+                hero_badge: 'Official Payment Accounts · One-Tap Copy',
+                hero_title: 'Banking & Payment Details',
+                hero_desc: 'We accept PayMe, FPS (Faster Payment System), Bank of China, HSBC, Alipay, WeChat Pay, and PayPal. After transferring, please send your receipt screenshot via WhatsApp for confirmation.',
+                qr_zoom_hint: 'Tap to Enlarge QR',
+                fps_badge: 'Fastest in Hong Kong · Instant',
+                fps_title: 'PayMe or FPS',
+                fps_desc: 'Scan the QR Code with your banking app or PayMe, or copy either FPS phone number below:',
+                fps_phone_1: 'FPS / PayMe Number 1',
+                fps_phone_2: 'FPS / PayMe Number 2',
+                btn_copy: 'Copy',
+                bank_eyebrow: 'BANK TRANSFER · HONG KONG BANKS',
+                bank_heading: 'Bank Accounts',
+                boc_name: 'Bank of China (Hong Kong)',
+                hsbc_name: 'HSBC Hong Kong',
+                lbl_acct_no: 'Account Number',
+                lbl_holder: 'Account Holder',
+                btn_copy_acct: 'Copy Account No.',
+                ewallet_eyebrow: 'E-WALLETS & INTERNATIONAL',
+                ewallet_heading: 'Alipay · WeChat Pay · PayPal',
+                method_alipay: 'Alipay',
+                method_wechat: 'WeChat Pay',
+                method_paypal: 'PayPal',
+                tag_overseas: 'International',
+                lbl_pay_acct: 'Payment Account',
+                lbl_wechat_id: 'WeChat Pay ID',
+                btn_copy_id: 'Copy Account',
+                step_eyebrow: 'NEXT STEP · RECEIPT CONFIRMATION',
+                step_heading: 'Send Your Transfer Receipt to Master Victor',
+                step_desc: 'After completing payment, please send your transfer slip or screenshot to WhatsApp +852 6188 3889 (or WeChat: victor3889) so we can confirm your booking or divination credits right away.',
+                btn_send_receipt: 'Send Receipt via WhatsApp (+852 6188 3889) →',
+                btn_contact_page: 'Other Contact Methods',
+                modal_title: 'PayMe / FPS',
+                modal_sub: 'Scan QR Code below to pay',
+                footer_brand: 'Victor Smart Assistant · Authentic Traditional Metaphysics & Hong Kong Feng Shui',
+                footer_addr: 'Address: 3/F, Eton Tower, 8 Hysan Avenue, Causeway Bay, Hong Kong | Tel: +852 6188 3889 | Email: viclau41@gmail.com'
+            }
+        };
+
+        let currentLang = 'zh';
+
+        function safeGetStorage(key) {
+            try { return window.localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function safeSetStorage(key, val) {
+            try { window.localStorage.setItem(key, val); } catch (e) { /* ignore */ }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang === 'en' ? 'en' : 'zh';
+            safeSetStorage('preferredLanguage', currentLang);
+            document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-HK';
+            document.title = currentLang === 'en'
+                ? 'Banking & Payment | Victor Professional Feng Shui Master | AstroFS'
+                : '銀行及轉帳付款｜Victor 智慧助手・香港專業風水師 | AstroFS';
+
+            const dict = TRANSLATIONS[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key] !== undefined) el.textContent = dict[key];
+            });
+
+            const btnZh = document.getElementById('lang-zh');
+            const btnEn = document.getElementById('lang-en');
+            if (btnZh && btnEn) {
+                if (currentLang === 'zh') {
+                    btnZh.className = 'px-2.5 py-1 rounded-full transition-colors bg-gold-500 text-navy-950 font-bold';
+                    btnEn.className = 'px-2.5 py-1 rounded-full transition-colors text-slate-300 hover:text-white';
+                } else {
+                    btnEn.className = 'px-2.5 py-1 rounded-full transition-colors bg-gold-500 text-navy-950 font-bold';
+                    btnZh.className = 'px-2.5 py-1 rounded-full transition-colors text-slate-300 hover:text-white';
+                }
+            }
+
+            const appLang = currentLang === 'en' ? '?lang=en' : '?lang=zh-TW';
+            ['nav-hex-desktop', 'nav-hex-mobile', 'nav-cta-hexagram'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.href = 'https://hexagram.astrofs.com/' + appLang;
+            });
+        }
+
+        function copyText(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(currentLang === 'en' ? 'Copied: ' + text : '已複製：' + text);
+                }).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+            document.body.removeChild(ta);
+            showToast(currentLang === 'en' ? 'Copied: ' + text : '已複製：' + text);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const year = Math.max(2026, new Date().getFullYear());
+            const copyEl = document.getElementById('footer-copyright');
+            if (copyEl) copyEl.textContent = `© 2002-${year} AstroFS (www.astrofs.com). All rights reserved.`;
+
+            document.getElementById('lang-zh')?.addEventListener('click', () => setLanguage('zh'));
+            document.getElementById('lang-en')?.addEventListener('click', () => setLanguage('en'));
+
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuBtn?.addEventListener('click', () => {
+                const isHidden = mobileMenu.classList.toggle('hidden');
+                menuBtn.setAttribute('aria-expanded', String(!isHidden));
+            });
+
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', () => copyText(btn.getAttribute('data-copy') || ''));
+            });
+
+            const qrModal = document.getElementById('qr-modal');
+            const openQr = () => qrModal?.classList.remove('hidden');
+            const closeQr = () => qrModal?.classList.add('hidden');
+            document.getElementById('open-qr-btn')?.addEventListener('click', openQr);
+            document.getElementById('close-qr-btn')?.addEventListener('click', closeQr);
+            qrModal?.addEventListener('click', (e) => {
+                if (e.target === qrModal) closeQr();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeQr();
+            });
+
+            const saved = safeGetStorage('preferredLanguage');
+            setLanguage(saved === 'en' ? 'en' : 'zh');
+        });
+    </script>
+    <!-- Victor 智慧助手（深藍金色 v2.9.3） -->
+    <script src="https://www.astrofs.com/victor-ai-chat.js"></script>
+</body>
+</html>
