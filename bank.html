@@ -367,7 +367,7 @@
     <footer class="bg-navy-950 border-t border-gold-500/20 py-8 text-center text-xs text-slate-400">
         <div class="max-w-5xl mx-auto px-4 space-y-2">
             <div class="font-serif text-sm text-gold-300" data-i18n="footer_brand">Victor 智慧助手 · 正宗傳統術數起卦與香港專業風水顧問</div>
-            <div id="footer-copyright">© 2002-2026 AstroFS (www.astrofs.com). All rights reserved.</div>
+            <div id="footer-copyright">© 2002-<span class="js-current-year"></span> AstroFS (www.astrofs.com). All rights reserved.</div>
             <div data-i18n="footer_addr">公司地址：香港銅鑼灣希慎道 8 號裕景商業中心 3 樓 ｜ 電話：6188 3889 ｜ 電郵：viclau41@gmail.com</div>
         </div>
     </footer>
@@ -559,9 +559,8 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            const year = Math.max(2026, new Date().getFullYear());
-            const copyEl = document.getElementById('footer-copyright');
-            if (copyEl) copyEl.textContent = `© 2002-${year} AstroFS (www.astrofs.com). All rights reserved.`;
+            const currentYear = new Date().getFullYear();
+            document.querySelectorAll('.js-current-year').forEach(el => { el.textContent = currentYear; });
 
             document.getElementById('lang-zh')?.addEventListener('click', () => setLanguage('zh'));
             document.getElementById('lang-en')?.addEventListener('click', () => setLanguage('en'));
