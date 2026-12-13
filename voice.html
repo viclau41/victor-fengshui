@@ -154,6 +154,13 @@
     <option value="1.5">1.5x</option>
     <option value="1.6">1.6x</option>
   </select>
+  <select id="pitchSelect" title="調整音調（模擬男聲／女聲）">
+    <option value="0.72">🎙️ 低沉男聲 (0.72)</option>
+    <option value="0.85">👨 沉穩男聲 (0.85)</option>
+    <option value="1.0" selected>🔊 標準音調 (1.0)</option>
+    <option value="1.18">👩 柔和女聲 (1.18)</option>
+    <option value="1.32">✨ 清亮女聲 (1.32)</option>
+  </select>
   <button class="primary" id="playPauseBtn">▶ 開始朗讀</button>
   <button id="stopBtn">⏹ 停止</button>
 </div>
@@ -166,6 +173,8 @@
       <button class="record" id="recordWavBtn">🎙️ 錄製並輸出 WAV</button>
       <button id="pasteBtn">📋 貼上</button>
       <button class="danger" id="clearBtn">清空</button>
+      <button type="button" id="poeTtsBtn" title="前往 Poe 搜尋及使用 Gemini TTS 模型">✨ Poe TTS 助手</button>
+      <button type="button" id="poePromptBtn" title="複製適合 Poe Gemini TTS 使用嘅廣東話語氣指令">📋 複製 Poe 語氣稿</button>
     </div>
     <label class="checkbox-label">
       <input type="checkbox" id="cleanMarkdown" checked>
@@ -193,6 +202,9 @@
   const contentDiv = document.getElementById('content');
   const recordWavBtn = document.getElementById('recordWavBtn');
   const recordStatus = document.getElementById('recordStatus');
+  const pitchSelect = document.getElementById('pitchSelect');
+  const poeTtsBtn = document.getElementById('poeTtsBtn');
+  const poePromptBtn = document.getElementById('poePromptBtn');
 
   let paragraphs = [];
   let currentIndex = 0;
@@ -319,6 +331,7 @@
     }
     utter.lang = 'zh-HK';
     utter.rate = parseFloat(rateSelect.value);
+    utter.pitch = pitchSelect ? parseFloat(pitchSelect.value) : 1.0;
 
     utter.onend = () => {
       if (currentSession !== speakSessionId) return;
@@ -390,6 +403,37 @@
       speakParagraph(currentIndex);
     }
   };
+
+  if (pitchSelect) {
+    pitchSelect.onchange = () => {
+      if (isPlaying && !isPaused) {
+        speakParagraph(currentIndex);
+      }
+    };
+  }
+
+  if (poeTtsBtn) {
+    poeTtsBtn.onclick = () => {
+      window.open('https://poe.com/search?q=TTS', '_blank', 'noopener,noreferrer');
+    };
+  }
+
+  if (poePromptBtn) {
+    poePromptBtn.onclick = async () => {
+      const rawText = articleInput.value.trim();
+      const sampleScript = rawText || '你好，今日同大家實測奇門遁甲三連串行運路線，一齊睇吓點樣避開死門順風順水！';
+      const poeGuide =
+`請用自然流暢、道地香港廣東話朗讀以下內容，語氣沉穩專業、唔好有機械感或普通話腔：
+
+「${sampleScript}」`;
+      try {
+        await navigator.clipboard.writeText(poeGuide);
+        alert('✅ 已複製 Poe TTS 廣東話語氣指令！\n打開 Poe（例如 Gemini-3.1-Flash-TTS 或 Gemini-2.5-Pro-TTS）貼上即可生成自然語音。');
+      } catch (e) {
+        alert('請手動複製以下指令貼入 Poe TTS：\n\n' + poeGuide);
+      }
+    };
+  }
 
   pasteBtn.onclick = async () => {
     try {
