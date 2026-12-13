@@ -139,6 +139,118 @@
     background: #422006;
     border-left: 4px solid #f59e0b;
   }
+
+  .poe-tts-panel {
+    background: #161b26;
+    border: 1px solid #2e3b55;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .poe-tts-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: #fbbf24;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .poe-tts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .poe-field label {
+    display: block;
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 4px;
+  }
+  .poe-field select, .poe-field input {
+    width: 100%;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .poe-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button.poe-gen {
+    background: linear-gradient(135deg, #d97706, #b45309);
+    border-color: #f59e0b;
+    color: #fff;
+    font-weight: bold;
+  }
+  button.poe-gen:hover { filter: brightness(1.08); }
+  button.poe-gen:disabled { opacity: 0.6; cursor: not-allowed; }
+  .poe-status {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    background: #1e293b;
+    border-left: 4px solid #f59e0b;
+    color: #e2e8f0;
+    display: none;
+    word-break: break-all;
+  }
+  .poe-status.is-err { background: #450a0a; border-left-color: #ef4444; color: #fecaca; }
+  .poe-status.is-ok { background: #052e16; border-left-color: #22c55e; color: #bbf7d0; }
+  .poe-clips {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .poe-clip-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .poe-clip-meta {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .poe-clip-card audio {
+    width: 100%;
+    height: 36px;
+    margin-bottom: 8px;
+  }
+  .poe-clip-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .poe-clip-btns a, .poe-clip-btns button {
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+  }
+  .btn-dl {
+    background: #15803d;
+    border: 1px solid #16a34a;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-dl:hover { background: #16a34a; }
 </style>
 </head>
 <body>
@@ -154,12 +266,15 @@
     <option value="1.5">1.5x</option>
     <option value="1.6">1.6x</option>
   </select>
-  <select id="pitchSelect" title="調整音調（模擬男聲／女聲）">
-    <option value="0.72">🎙️ 低沉男聲 (0.72)</option>
-    <option value="0.85">👨 沉穩男聲 (0.85)</option>
+  <select id="pitchSelect" title="調整本機音調（多個低沉男聲／女聲選擇）">
+    <option value="0.58">🎙️ 極低沉男聲 (0.58)</option>
+    <option value="0.65">🧔 深沉師傅男聲 (0.65)</option>
+    <option value="0.72">👨 低沉男聲 (0.72)</option>
+    <option value="0.80">💼 沉穩男聲 (0.80)</option>
+    <option value="0.88">📘 中低教學男聲 (0.88)</option>
     <option value="1.0" selected>🔊 標準音調 (1.0)</option>
-    <option value="1.18">👩 柔和女聲 (1.18)</option>
-    <option value="1.32">✨ 清亮女聲 (1.32)</option>
+    <option value="1.15">👩 柔和女聲 (1.15)</option>
+    <option value="1.28">✨ 清亮女聲 (1.28)</option>
   </select>
   <button class="primary" id="playPauseBtn">▶ 開始朗讀</button>
   <button id="stopBtn">⏹ 停止</button>
@@ -173,8 +288,6 @@
       <button class="record" id="recordWavBtn">🎙️ 錄製並輸出 WAV</button>
       <button id="pasteBtn">📋 貼上</button>
       <button class="danger" id="clearBtn">清空</button>
-      <button type="button" id="poeTtsBtn" title="前往 Poe 搜尋及使用 Gemini TTS 模型">✨ Poe TTS 助手</button>
-      <button type="button" id="poePromptBtn" title="複製適合 Poe Gemini TTS 使用嘅廣東話語氣指令">📋 複製 Poe 語氣稿</button>
     </div>
     <label class="checkbox-label">
       <input type="checkbox" id="cleanMarkdown" checked>
@@ -182,6 +295,51 @@
     </label>
   </div>
   <div id="recordStatus" class="record-status"></div>
+</div>
+
+<div class="poe-tts-panel">
+  <div class="poe-tts-title">
+    <span>🎙️ Poe Gemini TTS 直出錄音（經你嘅 API 直接生成＋下載音訊，無須跳去 Poe）</span>
+  </div>
+  <div class="poe-tts-grid">
+    <div class="poe-field">
+      <label for="poeTtsModel">TTS 模型</label>
+      <select id="poeTtsModel">
+        <option value="Gemini-3.1-Flash-TTS" selected>Gemini-3.1-Flash-TTS（快・最可控）</option>
+        <option value="Gemini-2.5-Pro-TTS">Gemini-2.5-Pro-TTS（高質・長教學）</option>
+        <option value="Gemini-2.5-Flash-TTS">Gemini-2.5-Flash-TTS（低延遲）</option>
+      </select>
+    </div>
+    <div class="poe-field">
+      <label for="poeTtsVoice">聲線角色（多款低沉男聲）</label>
+      <select id="poeTtsVoice">
+        <option value="Charon" selected>👨 Charon（低沉穩重・資深導師）</option>
+        <option value="Orus">🧔 Orus（沉實篤定・權威低音）</option>
+        <option value="Fenrir">🎙️ Fenrir（渾厚磁性・深度旁白）</option>
+        <option value="Alnilam">📘 Alnilam（中低清晰・教學解說）</option>
+        <option value="Enceladus">☕ Enceladus（低沉溫和・親切講解）</option>
+        <option value="Kore">👩 Kore（清晰專業・女助手）</option>
+        <option value="Aoede">✨ Aoede（自然柔和・女助手）</option>
+        <option value="">🔊 模型預設聲線</option>
+      </select>
+    </div>
+    <div class="poe-field">
+      <label for="poeTtsStyle">教育片語氣風格</label>
+      <select id="poeTtsStyle">
+        <option value="teach_deep" selected>沉穩拆解教學（低沉清晰・不疾不徐）</option>
+        <option value="teach_step">實戰步驟帶練（中低音親切・重點停頓）</option>
+        <option value="teach_warn">禁忌防錯提醒（低沉篤定・語氣實淨）</option>
+        <option value="assistant_q">女助手提問（自然明快・好奇追問）</option>
+        <option value="raw">純朗讀原文（不加語氣前綴）</option>
+      </select>
+    </div>
+  </div>
+  <div class="poe-actions">
+    <button type="button" class="poe-gen" id="poeGenerateAudioBtn">🎙️ 用 Poe API 直接生成語音檔（可下載）</button>
+    <span style="font-size:12px;color:#94a3b8;">會直接讀取上方輸入框文字並經 poe-api-backend.vercel.app 生成可下載音訊</span>
+  </div>
+  <div id="poeStatus" class="poe-status"></div>
+  <div id="poeClips" class="poe-clips"></div>
 </div>
 
 <div id="content">
@@ -203,8 +361,12 @@
   const recordWavBtn = document.getElementById('recordWavBtn');
   const recordStatus = document.getElementById('recordStatus');
   const pitchSelect = document.getElementById('pitchSelect');
-  const poeTtsBtn = document.getElementById('poeTtsBtn');
-  const poePromptBtn = document.getElementById('poePromptBtn');
+  const poeTtsModel = document.getElementById('poeTtsModel');
+  const poeTtsVoice = document.getElementById('poeTtsVoice');
+  const poeTtsStyle = document.getElementById('poeTtsStyle');
+  const poeGenerateAudioBtn = document.getElementById('poeGenerateAudioBtn');
+  const poeStatus = document.getElementById('poeStatus');
+  const poeClips = document.getElementById('poeClips');
 
   let paragraphs = [];
   let currentIndex = 0;
@@ -403,37 +565,6 @@
       speakParagraph(currentIndex);
     }
   };
-
-  if (pitchSelect) {
-    pitchSelect.onchange = () => {
-      if (isPlaying && !isPaused) {
-        speakParagraph(currentIndex);
-      }
-    };
-  }
-
-  if (poeTtsBtn) {
-    poeTtsBtn.onclick = () => {
-      window.open('https://poe.com/search?q=TTS', '_blank', 'noopener,noreferrer');
-    };
-  }
-
-  if (poePromptBtn) {
-    poePromptBtn.onclick = async () => {
-      const rawText = articleInput.value.trim();
-      const sampleScript = rawText || '你好，今日同大家實測奇門遁甲三連串行運路線，一齊睇吓點樣避開死門順風順水！';
-      const poeGuide =
-`請用自然流暢、道地香港廣東話朗讀以下內容，語氣沉穩專業、唔好有機械感或普通話腔：
-
-「${sampleScript}」`;
-      try {
-        await navigator.clipboard.writeText(poeGuide);
-        alert('✅ 已複製 Poe TTS 廣東話語氣指令！\n打開 Poe（例如 Gemini-3.1-Flash-TTS 或 Gemini-2.5-Pro-TTS）貼上即可生成自然語音。');
-      } catch (e) {
-        alert('請手動複製以下指令貼入 Poe TTS：\n\n' + poeGuide);
-      }
-    };
-  }
 
   pasteBtn.onclick = async () => {
     try {
@@ -679,6 +810,192 @@
   }
 
   recordWavBtn.onclick = startRecordWav;
+
+  if (pitchSelect) {
+    pitchSelect.onchange = () => {
+      if (isPlaying && !isPaused) {
+        speakParagraph(currentIndex);
+      }
+    };
+  }
+
+  // =========================================================
+  // 🎙️ Poe Gemini TTS 直出錄音引擎（經現有 poe-api-backend）
+  // =========================================================
+  const POE_API_ENDPOINT = 'https://poe-api-backend.vercel.app/api/chat';
+  let poeClipCounter = 0;
+
+  function setPoeStatus(msg, type = '') {
+    if (!msg) {
+      poeStatus.style.display = 'none';
+      poeStatus.textContent = '';
+      poeStatus.className = 'poe-status';
+      return;
+    }
+    poeStatus.style.display = 'block';
+    poeStatus.textContent = msg;
+    poeStatus.className = 'poe-status' + (type ? ' ' + type : '');
+  }
+
+  function extractAudioUrlFromText(text) {
+    if (!text) return null;
+    // 1. data:audio/...
+    const dataUri = text.match(/data:audio\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+/);
+    if (dataUri) return dataUri[0];
+    // 2. Markdown link [label](https://...)
+    const mdLinks = [...text.matchAll(/\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/g)].map(m => m[1]);
+    for (const u of mdLinks) {
+      if (/poecdn\.net|\.(mp3|wav|ogg|m4a|webm|aac)(\?|$)/i.test(u)) return u;
+    }
+    // 3. Raw URL
+    const rawUrls = text.match(/https?:\/\/[^\s"'<>)\]]+/g) || [];
+    for (const u of rawUrls) {
+      if (/poecdn\.net|\.(mp3|wav|ogg|m4a|webm|aac)(\?|$)/i.test(u)) return u;
+    }
+    if (mdLinks.length) return mdLinks[0];
+    if (rawUrls.length) return rawUrls[0];
+    return null;
+  }
+
+  function getStyleInstruction(styleKey) {
+    const map = {
+      teach_deep: '請用自然流暢、道地香港廣東話朗讀以下教學內容。用低沉穩重嘅成熟男聲，語氣冷靜清晰、不疾不徐，好似資深老師慢慢拆解重點咁，唔好有普通話腔：',
+      teach_step: '請用自然香港廣東話朗讀以下教學內容。用中低音、沉實有說服力嘅男聲，語氣親切耐心、重點位略作停頓，一步步教觀眾點用：',
+      teach_warn: '請用道地香港廣東話朗讀以下內容。用低沉清晰、語氣篤定唔浮誇嘅男聲，講到關鍵提醒同注意事項時語氣實淨：',
+      assistant_q: '請用自然流暢、道地香港廣東話朗讀以下內容。用自然明快、帶好奇發問感嘅女聲：',
+      raw: ''
+    };
+    return map[styleKey] || '';
+  }
+
+  async function downloadAudioFile(audioUrl, baseName) {
+    try {
+      const resp = await fetch(audioUrl);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const blob = await resp.blob();
+      let ext = 'mp3';
+      if (blob.type.includes('wav')) ext = 'wav';
+      else if (blob.type.includes('ogg')) ext = 'ogg';
+      else if (blob.type.includes('webm')) ext = 'webm';
+      else if (audioUrl.match(/\.wav(\?|$)/i)) ext = 'wav';
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = `${baseName}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+    } catch (e) {
+      // 如果 CDN 有跨網域限制，直接新開連結讓瀏覽器下載或右鍵另存
+      window.open(audioUrl, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  async function callPoeTtsOnce(model, message, parameters) {
+    const body = { model, message };
+    if (parameters && Object.keys(parameters).length > 0) {
+      body.parameters = parameters;
+    }
+    const resp = await fetch(POE_API_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      throw new Error(data.text || data.error || ('HTTP ' + resp.status));
+    }
+    return data.response || data.text || '';
+  }
+
+  async function generatePoeTtsAudio() {
+    let raw = articleInput.value.trim();
+    if (!raw) {
+      alert('請先喺上方輸入框貼上要轉成語音嘅文字！');
+      return;
+    }
+    if (cleanMarkdown.checked) {
+      raw = raw
+        .replace(/^#+\s*/gm, '')
+        .replace(/\*\*|__/g, '')
+        .replace(/^[-*_]{3,}\s*$/gm, '')
+        .replace(/^\s*[-*•]\s+/gm, '')
+        .replace(/`+/g, '');
+    }
+
+    const model = poeTtsModel.value;
+    const voice = poeTtsVoice.value;
+    const styleKey = poeTtsStyle.value;
+    const stylePrompt = getStyleInstruction(styleKey);
+
+    poeGenerateAudioBtn.disabled = true;
+    poeGenerateAudioBtn.textContent = '⏳ 正在經 Poe API 生成語音...';
+    setPoeStatus(`⏳ 正在呼叫 ${model}（聲線：${voice || '預設'}）生成語音檔，請稍候 5–20 秒...`);
+
+    try {
+      const params = {};
+      if (voice) params.voice = voice;
+      if (stylePrompt) params.style_prompt = stylePrompt;
+
+      let responseText = '';
+      try {
+        responseText = await callPoeTtsOnce(model, raw, params);
+      } catch (firstErr) {
+        // 如果該模型不接受自訂 parameters，自動改用純文字重試一次
+        setPoeStatus(`🔄 模型拒絕額外參數，正改用相容模式重試 ${model}...`);
+        const fallbackMsg = stylePrompt ? `${stylePrompt}
+
+${raw}` : raw;
+        responseText = await callPoeTtsOnce(model, fallbackMsg, null);
+      }
+
+      const audioUrl = extractAudioUrlFromText(responseText);
+      if (!audioUrl) {
+        setPoeStatus(`⚠️ ${model} 未回傳音訊連結，API 回應：${responseText.slice(0, 260)}`, 'is-err');
+        return;
+      }
+
+      poeClipCounter++;
+      const now = new Date();
+      const ts = now.getFullYear().toString() +
+        String(now.getMonth() + 1).padStart(2, '0') +
+        String(now.getDate()).padStart(2, '0') + '_' +
+        String(now.getHours()).padStart(2, '0') +
+        String(now.getMinutes()).padStart(2, '0') +
+        String(now.getSeconds()).padStart(2, '0');
+      const baseName = `poe_tts_${voice || 'default'}_${ts}`;
+      const previewText = raw.length > 42 ? raw.slice(0, 42) + '...' : raw;
+
+      const card = document.createElement('div');
+      card.className = 'poe-clip-card';
+      card.innerHTML = `
+        <div class="poe-clip-meta">
+          <span><strong>#${poeClipCounter} ${model}</strong> · ${voice || '預設'}</span>
+          <span>${previewText.replace(/</g, '&lt;')}</span>
+        </div>
+        <audio controls src="${audioUrl}"></audio>
+        <div class="poe-clip-btns">
+          <button type="button" class="btn-dl">⬇️ 下載音訊檔（去 CapCut）</button>
+          <a href="${audioUrl}" target="_blank" rel="noopener noreferrer" style="background:#334155;color:#fff;border:1px solid #475569;">🔗 開啟原檔</a>
+        </div>
+      `;
+      card.querySelector('.btn-dl').onclick = () => downloadAudioFile(audioUrl, baseName);
+      poeClips.prepend(card);
+
+      setPoeStatus(`✅ 語音已生成！可以直接試聽，或者撳「⬇️ 下載音訊檔」直接拉入 CapCut 剪片。`, 'is-ok');
+    } catch (err) {
+      setPoeStatus(`❌ 生成失敗：${err.message}`, 'is-err');
+    } finally {
+      poeGenerateAudioBtn.disabled = false;
+      poeGenerateAudioBtn.textContent = '🎙️ 用 Poe API 直接生成語音檔（可下載）';
+    }
+  }
+
+  if (poeGenerateAudioBtn) {
+    poeGenerateAudioBtn.onclick = generatePoeTtsAudio;
+  }
+
 </script>
 </body>
 </html>
