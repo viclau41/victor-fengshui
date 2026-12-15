@@ -347,6 +347,149 @@
       cursor: grabbing;
     }
 
+    .viewport.cursor-text {
+      cursor: text;
+    }
+
+    /* Live Floating Text Editor on A4 Chart */
+    .text-editor-box {
+      position: fixed;
+      z-index: 48;
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      pointer-events: auto;
+    }
+
+    .text-editor-box.open {
+      display: flex;
+    }
+
+    .text-mini-bar {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 5px;
+      margin-bottom: 4px;
+      background: rgba(39, 44, 53, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    .text-drag-handle {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      cursor: move;
+      touch-action: none;
+    }
+
+    .text-mini-btn {
+      height: 22px;
+      min-width: 22px;
+      padding: 0 5px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .text-mini-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .text-mini-btn.confirm {
+      background: var(--success);
+      color: #fff;
+      padding: 0 7px;
+    }
+
+    .text-mini-btn.confirm:hover {
+      background: var(--success-hover);
+    }
+
+    .text-mini-pt {
+      font-size: 11px;
+      font-weight: 600;
+      min-width: 34px;
+      text-align: center;
+      color: #93c5fd;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-live-input {
+      min-width: 110px;
+      min-height: 28px;
+      padding: 2px 5px;
+      margin: 0;
+      border: 1.5px dashed #3b82f6;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.55);
+      outline: none;
+      resize: none;
+      overflow: hidden;
+      line-height: 1.25;
+      white-space: pre;
+      user-select: text;
+      -webkit-user-select: text;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.2);
+    }
+
+    /* PT Slider & Font Controls inside Popover */
+    .pt-control-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pt-range {
+      flex: 1;
+      min-width: 90px;
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+
+    .pt-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #93c5fd;
+      min-width: 38px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .font-pill {
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .font-pill:hover {
+      background: var(--surface-2);
+    }
+
+    .font-pill.active {
+      background: var(--primary);
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
     .stage {
       position: absolute;
       top: 0;
@@ -675,6 +818,14 @@
           </svg>
           <span>螢光筆（半透明重點）</span>
         </button>
+        <button type="button" class="btn btn-menu-item" id="toolText" data-tool="text" title="輸入文字並拖放到指定位置，可調 pt 字號並永久刻入 JPG (T)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 7 4 4 20 4 20 7"/>
+            <line x1="9" y1="20" x2="15" y2="20"/>
+            <line x1="12" y1="4" x2="12" y2="20"/>
+          </svg>
+          <span>打字文字（自訂 pt 字號）</span>
+        </button>
         <button type="button" class="btn btn-menu-item" id="toolLaser" data-tool="laser" title="隱形筆：Zoom 講解專用，約 10 秒自動慢慢消失，不會刻入 JPG (L)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M15 4V2"/>
@@ -743,6 +894,20 @@
         <button type="button" class="size-btn" data-size="7" title="特粗標記">
           <span class="size-dot" style="width:14px;height:14px;"></span>
         </button>
+      </div>
+      <div class="popover-divider"></div>
+      <div class="popover-title">文字大小（A4 實際 pt）</div>
+      <div class="pt-control-row">
+        <button type="button" class="font-pill" id="btnPtDown" title="縮小字號">A-</button>
+        <input type="range" class="pt-range" id="ptRange" min="6" max="72" step="1" value="14" aria-label="文字 pt 大小" />
+        <button type="button" class="font-pill" id="btnPtUp" title="放大字號">A+</button>
+        <span class="pt-badge" id="ptBadge">14 pt</span>
+      </div>
+      <div class="popover-row">
+        <button type="button" class="font-pill active" data-font="sans">黑體</button>
+        <button type="button" class="font-pill" data-font="kai">楷體</button>
+        <button type="button" class="font-pill" data-font="serif">明體</button>
+        <button type="button" class="font-pill active" id="btnFontBold" title="粗體開關"><b>粗體</b></button>
       </div>
     </div>
 
@@ -830,6 +995,19 @@
     </footer>
   </div>
 
+  <!-- Floating Live Text Box (WYSIWYG on A4) -->
+  <div class="text-editor-box" id="textEditorBox">
+    <div class="text-mini-bar">
+      <span class="text-drag-handle" id="textDragHandle" title="按住拖曳文字到指定位置">✥ 移動</span>
+      <button type="button" class="text-mini-btn" id="textMiniPtDown" title="縮小 pt">A-</button>
+      <span class="text-mini-pt" id="textMiniPtLabel">14pt</span>
+      <button type="button" class="text-mini-btn" id="textMiniPtUp" title="放大 pt">A+</button>
+      <button type="button" class="text-mini-btn confirm" id="textMiniConfirm" title="確定放入圖紙 (Ctrl+Enter)">✓ 放入</button>
+      <button type="button" class="text-mini-btn" id="textMiniCancel" title="取消 (Esc)">✕</button>
+    </div>
+    <textarea class="text-live-input" id="textLiveInput" rows="1" placeholder="輸入批註文字..."></textarea>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -890,13 +1068,33 @@
       const clearModal = document.getElementById('clearModal');
       const btnCancelClear = document.getElementById('btnCancelClear');
       const btnConfirmClear = document.getElementById('btnConfirmClear');
+      const ptRange = document.getElementById('ptRange');
+      const ptBadge = document.getElementById('ptBadge');
+      const btnPtDown = document.getElementById('btnPtDown');
+      const btnPtUp = document.getElementById('btnPtUp');
+      const btnFontBold = document.getElementById('btnFontBold');
+      const textEditorBox = document.getElementById('textEditorBox');
+      const textDragHandle = document.getElementById('textDragHandle');
+      const textMiniPtDown = document.getElementById('textMiniPtDown');
+      const textMiniPtUp = document.getElementById('textMiniPtUp');
+      const textMiniPtLabel = document.getElementById('textMiniPtLabel');
+      const textMiniConfirm = document.getElementById('textMiniConfirm');
+      const textMiniCancel = document.getElementById('textMiniCancel');
+      const textLiveInput = document.getElementById('textLiveInput');
 
       const TOOL_META = {
         pen: { name: '手寫筆' },
         highlighter: { name: '螢光筆' },
+        text: { name: '打字文字' },
         laser: { name: '隱形筆' },
         eraser: { name: '橡皮擦' },
         pan: { name: '移動' }
+      };
+
+      const FONT_STACKS = {
+        sans: '"PingFang HK", "Microsoft JhengHei", "Noto Sans TC", sans-serif',
+        kai: '"DFKai-SB", "BiauKai", "Kaiti TC", "STKaiti", serif',
+        serif: '"PMingLiU", "Songti TC", "Noto Serif TC", Georgia, serif'
       };
 
       const SIZE_NAMES = {
@@ -922,6 +1120,15 @@
         tool: 'pen',        // 'pen' | 'highlighter' | 'laser' | 'eraser' | 'pan'
         color: '#dc2626',
         sizeLevel: 3,       // 1..7
+        fontPt: 14,         // Real A4 pt size (6..72)
+        fontKey: 'sans',    // 'sans' | 'kai' | 'serif'
+        fontBold: true,
+        textDraft: null,    // { imgX, imgY } when active text editor is open
+        isDraggingText: false,
+        textDragStartX: 0,
+        textDragStartY: 0,
+        textDragOriginImgX: 0,
+        textDragOriginImgY: 0,
         penOnly: false,
         spaceDown: false,
         strokes: [],
@@ -1022,11 +1229,106 @@
         }, 2600);
       }
 
+      // Accurate A4 physical point conversion: A4 width = 210mm = 595.28pt
+      function ptToNativePx(pt) {
+        return pt * (state.imgWidth / 595.28);
+      }
+
+      function imageToClient(imgX, imgY) {
+        const rect = viewport.getBoundingClientRect();
+        return {
+          x: rect.left + state.panX + imgX * state.scale,
+          y: rect.top + state.panY + imgY * state.scale
+        };
+      }
+
+      function syncStyleSummaryLabel() {
+        if (state.tool === 'text') {
+          sizeLabel.textContent = state.fontPt + 'pt';
+        } else {
+          sizeLabel.textContent = SIZE_NAMES[state.sizeLevel] || '標準';
+        }
+      }
+
+      function syncTextEditorVisuals() {
+        if (!state.textDraft) return;
+        const screenPos = imageToClient(state.textDraft.imgX, state.textDraft.imgY);
+        const fontPxOnScreen = Math.max(8, ptToNativePx(state.fontPt) * state.scale);
+
+        textEditorBox.style.left = Math.round(screenPos.x) + 'px';
+        // Offset mini-bar height above the text baseline so text sits exactly where clicked
+        textEditorBox.style.top = Math.round(screenPos.y - 34) + 'px';
+
+        textLiveInput.style.fontSize = fontPxOnScreen + 'px';
+        textLiveInput.style.fontFamily = FONT_STACKS[state.fontKey] || FONT_STACKS.sans;
+        textLiveInput.style.fontWeight = state.fontBold ? '700' : '400';
+        textLiveInput.style.color = state.color;
+        textLiveInput.style.background = state.color === '#ffffff' ? 'rgba(30,34,41,0.55)' : 'rgba(255,255,255,0.55)';
+        textMiniPtLabel.textContent = state.fontPt + 'pt';
+
+        // Auto-grow width and height to fit typed lines cleanly
+        textLiveInput.style.height = 'auto';
+        textLiveInput.style.width = 'auto';
+        const lines = (textLiveInput.value || '輸入批註文字...').split('\n');
+        const longest = Math.max(6, ...lines.map(l => l.length));
+        textLiveInput.style.width = Math.max(120, Math.ceil(longest * fontPxOnScreen * 1.15) + 22) + 'px';
+        textLiveInput.style.height = Math.max(Math.ceil(fontPxOnScreen * 1.45), textLiveInput.scrollHeight + 4) + 'px';
+      }
+
+      function openTextEditorAt(imgX, imgY) {
+        if (state.textDraft) commitTextDraft();
+        state.textDraft = { imgX, imgY };
+        textLiveInput.value = '';
+        textEditorBox.classList.add('open');
+        syncTextEditorVisuals();
+        setTimeout(() => textLiveInput.focus(), 10);
+      }
+
+      function cancelTextDraft() {
+        state.textDraft = null;
+        textLiveInput.value = '';
+        textEditorBox.classList.remove('open');
+      }
+
+      function commitTextDraft() {
+        if (!state.textDraft) return;
+        const rawText = textLiveInput.value.replace(/\s+$/, '');
+        const draft = state.textDraft;
+        state.textDraft = null;
+        textLiveInput.value = '';
+        textEditorBox.classList.remove('open');
+
+        if (!rawText.trim()) return;
+
+        state.strokes.push({
+          type: 'text',
+          x: draft.imgX,
+          y: draft.imgY,
+          text: rawText,
+          color: state.color,
+          pt: state.fontPt,
+          fontKey: state.fontKey,
+          bold: state.fontBold
+        });
+        state.redoStack = [];
+        redrawInk();
+      }
+
+      function setFontPt(newPt) {
+        state.fontPt = Math.max(6, Math.min(72, Math.round(newPt)));
+        ptRange.value = String(state.fontPt);
+        ptBadge.textContent = state.fontPt + ' pt';
+        textMiniPtLabel.textContent = state.fontPt + 'pt';
+        syncStyleSummaryLabel();
+        if (state.textDraft) syncTextEditorVisuals();
+      }
+
       function updateTransform() {
         stage.style.width = state.imgWidth + 'px';
         stage.style.height = state.imgHeight + 'px';
         stage.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.scale})`;
         zoomLabel.textContent = Math.round(state.scale * 100) + '%';
+        if (state.textDraft) syncTextEditorVisuals();
       }
 
       function zoomFit() {
@@ -1067,6 +1369,28 @@
       }
 
       function drawStroke(ctx, stroke) {
+        if (stroke.type === 'text') {
+          const pxSize = ptToNativePx(stroke.pt || 14);
+          const fontFamily = FONT_STACKS[stroke.fontKey] || FONT_STACKS.sans;
+          const weight = stroke.bold ? '700' : '400';
+          const lineHeight = pxSize * 1.25;
+          const lines = (stroke.text || '').split('\n');
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = stroke.color || '#dc2626';
+          ctx.font = `${weight} ${pxSize}px ${fontFamily}`;
+          ctx.textBaseline = 'top';
+          ctx.textAlign = 'left';
+
+          for (let i = 0; i < lines.length; i++) {
+            ctx.fillText(lines[i], stroke.x, stroke.y + i * lineHeight);
+          }
+          ctx.restore();
+          return;
+        }
+
         const pts = stroke.points;
         if (!pts || pts.length === 0) return;
 
@@ -1216,17 +1540,20 @@
       }
 
       function updateCursor() {
-        viewport.classList.remove('cursor-pen', 'cursor-pan', 'cursor-panning');
+        viewport.classList.remove('cursor-pen', 'cursor-pan', 'cursor-panning', 'cursor-text');
         if (state.isPanning) {
           viewport.classList.add('cursor-panning');
         } else if (state.tool === 'pan' || state.spaceDown) {
           viewport.classList.add('cursor-pan');
+        } else if (state.tool === 'text') {
+          viewport.classList.add('cursor-text');
         } else {
           viewport.classList.add('cursor-pen');
         }
       }
 
       function setTool(tool) {
+        if (state.textDraft && tool !== 'text') commitTextDraft();
         state.tool = tool;
         document.querySelectorAll('[data-tool]').forEach(btn => {
           const isMatch = btn.dataset.tool === tool;
@@ -1237,6 +1564,7 @@
           }
         });
         activeToolName.textContent = (TOOL_META[tool] && TOOL_META[tool].name) || '手寫筆';
+        syncStyleSummaryLabel();
         updateCursor();
       }
 
@@ -1261,6 +1589,7 @@
         baseCtx.fillRect(0, 0, state.imgWidth, state.imgHeight);
         baseCtx.drawImage(img, 0, 0, state.imgWidth, state.imgHeight);
 
+        cancelTextDraft();
         state.strokes = [];
         state.redoStack = [];
         previewCtx.clearRect(0, 0, state.imgWidth, state.imgHeight);
@@ -1455,6 +1784,15 @@
         if (e.button !== 0) return;
 
         const pt = clientToImage(e.clientX, e.clientY);
+
+        if (state.tool === 'text') {
+          if (state.textDraft) {
+            commitTextDraft();
+          } else {
+            openTextEditorAt(pt.x, pt.y);
+          }
+          return;
+        }
         const rawPressure = e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.65;
         const pFactor = 0.55 + rawPressure * 0.7;
 
@@ -1640,6 +1978,7 @@
           if (state.tool === 'eraser' || state.tool === 'pan') {
             setTool('pen');
           }
+          if (state.textDraft) syncTextEditorVisuals();
         });
       });
 
@@ -1649,8 +1988,8 @@
           document.querySelectorAll('.size-btn').forEach(s => s.classList.remove('active'));
           btn.classList.add('active');
           const label = SIZE_NAMES[state.sizeLevel] || '標準';
-          sizeLabel.textContent = label;
           popoverSizeName.textContent = label;
+          syncStyleSummaryLabel();
         });
       });
 
@@ -1744,7 +2083,75 @@
         setTimeout(zoomFit, 60);
       });
 
+      // PT size & font family controls
+      ptRange.addEventListener('input', () => setFontPt(Number(ptRange.value)));
+      btnPtDown.addEventListener('click', () => setFontPt(state.fontPt - 2));
+      btnPtUp.addEventListener('click', () => setFontPt(state.fontPt + 2));
+      textMiniPtDown.addEventListener('click', () => setFontPt(state.fontPt - 2));
+      textMiniPtUp.addEventListener('click', () => setFontPt(state.fontPt + 2));
+
+      document.querySelectorAll('[data-font]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.fontKey = btn.dataset.font;
+          document.querySelectorAll('[data-font]').forEach(f => f.classList.remove('active'));
+          btn.classList.add('active');
+          if (state.textDraft) syncTextEditorVisuals();
+        });
+      });
+
+      btnFontBold.addEventListener('click', () => {
+        state.fontBold = !state.fontBold;
+        btnFontBold.classList.toggle('active', state.fontBold);
+        if (state.textDraft) syncTextEditorVisuals();
+      });
+
+      textLiveInput.addEventListener('input', () => {
+        if (state.textDraft) syncTextEditorVisuals();
+      });
+
+      textLiveInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          cancelTextDraft();
+        } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          commitTextDraft();
+        }
+      });
+
+      textMiniConfirm.addEventListener('click', commitTextDraft);
+      textMiniCancel.addEventListener('click', cancelTextDraft);
+
+      // Drag handle to position floating text box smoothly into any exact space on the A4 chart
+      textDragHandle.addEventListener('pointerdown', (e) => {
+        if (!state.textDraft) return;
+        e.preventDefault();
+        e.stopPropagation();
+        state.isDraggingText = true;
+        state.textDragStartX = e.clientX;
+        state.textDragStartY = e.clientY;
+        state.textDragOriginImgX = state.textDraft.imgX;
+        state.textDragOriginImgY = state.textDraft.imgY;
+        textDragHandle.setPointerCapture(e.pointerId);
+      });
+
+      textDragHandle.addEventListener('pointermove', (e) => {
+        if (!state.isDraggingText || !state.textDraft) return;
+        const dxImg = (e.clientX - state.textDragStartX) / state.scale;
+        const dyImg = (e.clientY - state.textDragStartY) / state.scale;
+        state.textDraft.imgX = state.textDragOriginImgX + dxImg;
+        state.textDraft.imgY = state.textDragOriginImgY + dyImg;
+        syncTextEditorVisuals();
+      });
+
+      function stopTextDrag() {
+        state.isDraggingText = false;
+      }
+      textDragHandle.addEventListener('pointerup', stopTextDrag);
+      textDragHandle.addEventListener('pointercancel', stopTextDrag);
+
       btnSaveJpg.addEventListener('click', () => {
+        if (state.textDraft) commitTextDraft();
         closeAllPopovers();
         const exportCanvas = document.createElement('canvas');
         exportCanvas.width = state.imgWidth;
@@ -1808,9 +2215,12 @@
 
       // Keyboard Shortcuts
       window.addEventListener('keydown', (e) => {
+        if (document.activeElement === textLiveInput) return;
+
         if (e.key === 'Escape') {
           closeAllPopovers();
           clearModal.classList.remove('open');
+          cancelTextDraft();
           return;
         }
         if (e.code === 'Space' && !state.spaceDown) {
@@ -1835,6 +2245,7 @@
         const k = e.key.toLowerCase();
         if (k === 'p') setTool('pen');
         else if (k === 'm') setTool('highlighter');
+        else if (k === 't') setTool('text');
         else if (k === 'l') setTool('laser');
         else if (k === 'e') setTool('eraser');
         else if (k === 'h') setTool('pan');
