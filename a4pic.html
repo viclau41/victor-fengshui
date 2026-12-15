@@ -361,26 +361,38 @@
       position: fixed;
       z-index: 48;
       display: none;
-      flex-direction: column;
-      align-items: flex-start;
       pointer-events: auto;
     }
 
     .text-editor-box.open {
-      display: flex;
+      display: block;
     }
 
     .text-mini-bar {
-      display: flex;
+      position: fixed;
+      z-index: 49;
+      display: none;
       align-items: center;
       gap: 3px;
       padding: 3px 5px;
-      margin-bottom: 4px;
       background: rgba(39, 44, 53, 0.96);
       border: 1px solid var(--border);
       border-radius: 7px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
       white-space: nowrap;
+      max-width: calc(100vw - 12px);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      scrollbar-width: none;
+    }
+
+    .text-mini-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .text-mini-bar.open {
+      display: flex;
     }
 
     .text-drag-handle {
@@ -1020,19 +1032,21 @@
     </footer>
   </div>
 
-  <!-- Floating Live Text Box (WYSIWYG on A4) -->
+  <!-- Floating Live Text Mini Bar (clamped inside viewport so ✓ 放入 is ALWAYS visible on mobile) -->
+  <div class="text-mini-bar" id="textMiniBar">
+    <span class="text-drag-handle" id="textDragHandle" title="按住拖曳文字到指定位置">✥ 移</span>
+    <button type="button" class="text-mini-btn confirm" id="textMiniConfirm" title="確定放入圖紙 (Ctrl+Enter)">✓ 放入</button>
+    <button type="button" class="text-mini-btn" id="textMiniPtDown" title="縮小 pt">A-</button>
+    <span class="text-mini-pt" id="textMiniPtLabel">14pt</span>
+    <button type="button" class="text-mini-btn" id="textMiniPtUp" title="放大 pt">A+</button>
+    <button type="button" class="text-mini-btn" id="textMiniFont" title="切換字型：黑體／楷體／明體">黑體</button>
+    <button type="button" class="text-mini-btn active" id="textMiniBold" title="切換粗體"><b>B</b></button>
+    <button type="button" class="text-mini-btn danger" id="textMiniDelete" title="刪除此文字">刪</button>
+    <button type="button" class="text-mini-btn" id="textMiniCancel" title="取消還原 (Esc)">✕</button>
+  </div>
+
+  <!-- Floating Live Text Box (WYSIWYG locked to exact A4 position) -->
   <div class="text-editor-box" id="textEditorBox">
-    <div class="text-mini-bar">
-      <span class="text-drag-handle" id="textDragHandle" title="按住拖曳文字到指定位置">✥ 移動</span>
-      <button type="button" class="text-mini-btn" id="textMiniPtDown" title="縮小 pt">A-</button>
-      <span class="text-mini-pt" id="textMiniPtLabel">14pt</span>
-      <button type="button" class="text-mini-btn" id="textMiniPtUp" title="放大 pt">A+</button>
-      <button type="button" class="text-mini-btn" id="textMiniFont" title="切換字型：黑體／楷體／明體">黑體</button>
-      <button type="button" class="text-mini-btn active" id="textMiniBold" title="切換粗體"><b>B</b></button>
-      <button type="button" class="text-mini-btn confirm" id="textMiniConfirm" title="確定放入圖紙 (Ctrl+Enter)">✓ 放入</button>
-      <button type="button" class="text-mini-btn danger" id="textMiniDelete" title="刪除此文字">刪</button>
-      <button type="button" class="text-mini-btn" id="textMiniCancel" title="取消還原 (Esc)">✕</button>
-    </div>
     <textarea class="text-live-input" id="textLiveInput" rows="1" placeholder="輸入批註文字..."></textarea>
   </div>
 
@@ -1104,6 +1118,7 @@
       const btnPtUp = document.getElementById('btnPtUp');
       const btnFontBold = document.getElementById('btnFontBold');
       const textEditorBox = document.getElementById('textEditorBox');
+      const textMiniBar = document.getElementById('textMiniBar');
       const textDragHandle = document.getElementById('textDragHandle');
       const textMiniPtDown = document.getElementById('textMiniPtDown');
       const textMiniPtUp = document.getElementById('textMiniPtUp');
@@ -1297,9 +1312,9 @@
         const screenPos = imageToClient(state.textDraft.imgX, state.textDraft.imgY);
         const fontPxOnScreen = Math.max(8, ptToNativePx(state.fontPt) * state.scale);
 
+        // Lock textarea to exact A4 chart coordinates
         textEditorBox.style.left = Math.round(screenPos.x) + 'px';
-        // Offset mini-bar height above the text baseline so text sits exactly where clicked
-        textEditorBox.style.top = Math.round(screenPos.y - 34) + 'px';
+        textEditorBox.style.top = Math.round(screenPos.y) + 'px';
 
         textLiveInput.style.fontSize = fontPxOnScreen + 'px';
         textLiveInput.style.fontFamily = FONT_STACKS[state.fontKey] || FONT_STACKS.sans;
@@ -1313,8 +1328,24 @@
         textLiveInput.style.width = 'auto';
         const lines = (textLiveInput.value || '輸入批註文字...').split('\n');
         const longest = Math.max(6, ...lines.map(l => l.length));
-        textLiveInput.style.width = Math.max(120, Math.ceil(longest * fontPxOnScreen * 1.15) + 22) + 'px';
-        textLiveInput.style.height = Math.max(Math.ceil(fontPxOnScreen * 1.45), textLiveInput.scrollHeight + 4) + 'px';
+        textLiveInput.style.width = Math.max(110, Math.ceil(longest * fontPxOnScreen * 1.15) + 22) + 'px';
+        const boxH = Math.max(Math.ceil(fontPxOnScreen * 1.45), textLiveInput.scrollHeight + 4);
+        textLiveInput.style.height = boxH + 'px';
+
+        // Independently clamp textMiniBar inside screen bounds so ✓ 放入 is ALWAYS visible even on narrow phones
+        const barRect = textMiniBar.getBoundingClientRect();
+        const barW = barRect.width || 290;
+        const barH = barRect.height || 30;
+        const margin = 6;
+        const clampedLeft = Math.max(margin, Math.min(window.innerWidth - barW - margin, screenPos.x));
+        const minTop = appEl.classList.contains('bar-collapsed') ? margin : 42;
+        let barTop = screenPos.y - barH - 6;
+        if (barTop < minTop) {
+          barTop = screenPos.y + boxH + 6;
+        }
+        barTop = Math.max(minTop, Math.min(window.innerHeight - barH - margin, barTop));
+        textMiniBar.style.left = Math.round(clampedLeft) + 'px';
+        textMiniBar.style.top = Math.round(barTop) + 'px';
       }
 
       function getTextBounds(stroke) {
@@ -1392,6 +1423,7 @@
         textMiniDelete.style.display = 'none';
         syncFontControlsUI();
         textEditorBox.classList.add('open');
+        textMiniBar.classList.add('open');
         syncTextEditorVisuals();
         setTimeout(() => textLiveInput.focus(), 10);
       }
@@ -1421,6 +1453,7 @@
         textLiveInput.value = item.text || '';
         textMiniDelete.style.display = 'inline-block';
         textEditorBox.classList.add('open');
+        textMiniBar.classList.add('open');
         syncTextEditorVisuals();
         setTimeout(() => textLiveInput.focus(), 10);
       }
@@ -1434,6 +1467,7 @@
         state.textDraft = null;
         textLiveInput.value = '';
         textEditorBox.classList.remove('open');
+        textMiniBar.classList.remove('open');
       }
 
       function deleteActiveTextDraft() {
@@ -1441,6 +1475,7 @@
         state.textDraft = null;
         textLiveInput.value = '';
         textEditorBox.classList.remove('open');
+        textMiniBar.classList.remove('open');
         state.redoStack = [];
         redrawInk();
         showToast('已刪除此文字');
@@ -1453,6 +1488,7 @@
         state.textDraft = null;
         textLiveInput.value = '';
         textEditorBox.classList.remove('open');
+        textMiniBar.classList.remove('open');
 
         if (!rawText.trim()) {
           redrawInk();
