@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A4 命盤 JPG 手寫批註工具</title>
+  <style>
+    :root {
+      --bg: #1e2229;
+      --surface: #272c35;
+      --surface-2: #323844;
+      --border: #3d4554;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      min-height: 54px;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-2);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+
+    .btn-icon {
+      width: 34px;
+      padding: 0;
+    }
+
+    .btn-upload {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .btn-upload:hover {
+      background: #3d4554;
+    }
+
+    .btn-save {
+      background: var(--success);
+      color: #fff;
+      font-weight: 600;
+      padding: 0 14px;
+    }
+
+    .btn-save:hover:not(:disabled) {
+      background: var(--success-hover);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+    }
+
+    .btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    /* Color Swatches */
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      padding: 0;
+      margin: 0 2px;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    .swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--primary);
+      transform: scale(1.12);
+    }
+
+    /* Stroke Size Pills */
+    .size-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .size-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .size-btn.active {
+      background: var(--surface-2);
+      border-color: #60a5fa;
+    }
+
+    .size-dot {
+      border-radius: 50%;
+      background: var(--text);
+      display: block;
+    }
+
+    /* Zoom indicator */
+    .zoom-label {
+      min-width: 52px;
+      text-align: center;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .spacer {
+      flex: 1;
+      min-width: 8px;
+    }
+
+    /* Workspace / Viewport */
+    .viewport {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-color: var(--bg);
+      touch-action: none;
+    }
+
+    .viewport.cursor-pen {
+      cursor: crosshair;
+    }
+
+    .viewport.cursor-pan {
+      cursor: grab;
+    }
+
+    .viewport.cursor-panning {
+      cursor: grabbing;
+    }
+
+    .stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      background: #ffffff;
+      will-change: transform;
+    }
+
+    .stage canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #inkCanvas {
+      pointer-events: none;
+    }
+
+    #previewCanvas {
+      pointer-events: none;
+    }
+
+    /* Drop Overlay */
+    .drop-overlay {
+      position: absolute;
+      inset: 14px;
+      border: 3px dashed #60a5fa;
+      border-radius: 16px;
+      background: rgba(30, 34, 41, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 40;
+      pointer-events: none;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .drop-overlay.visible {
+      display: flex;
+    }
+
+    /* Status Bar */
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      z-index: 20;
+    }
+
+    .status-left, .status-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11.5px;
+    }
+
+    /* Zoom Presentation Mode */
+    .app.zoom-mode .statusbar {
+      display: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #111827;
+      color: #f9fafb;
+      border: 1px solid #374151;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Confirm Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal h3 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .modal p {
+      margin: 0 0 18px 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-modal-cancel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .btn-modal-confirm {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-modal-confirm:hover {
+      background: var(--accent-hover);
+    }
+
+    @media (max-width: 900px) {
+      .hide-sm {
+        display: none;
+      }
+      .toolbar {
+        padding: 6px 8px;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Top Toolbar -->
+    <header class="toolbar" aria-label="批註工具列">
+      <!-- Upload -->
+      <button type="button" class="btn btn-upload" id="btnOpenFile" title="匯入 A4 命盤 JPG / PNG 圖片">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <span>開啟 A4 圖片</span>
+      </button>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden />
+
+      <!-- Drawing Tools -->
+      <div class="tool-group" role="group" aria-label="書寫工具">
+        <button type="button" class="btn active" id="toolPen" data-tool="pen" title="手寫筆 (P)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+            <path d="M2 2l7.586 7.586"/>
+          </svg>
+          <span class="hide-sm">手寫筆</span>
+        </button>
+        <button type="button" class="btn" id="toolHighlighter" data-tool="highlighter" title="螢光筆 (M)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l-6 6v3h9l3-3"/>
+            <path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>
+          </svg>
+          <span class="hide-sm">螢光筆</span>
+        </button>
+        <button type="button" class="btn" id="toolEraser" data-tool="eraser" title="橡皮擦：只擦筆跡，不傷命盤底圖 (E)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L14 19"/>
+          </svg>
+          <span class="hide-sm">橡皮擦</span>
+        </button>
+        <button type="button" class="btn" id="toolPan" data-tool="pan" title="拖曳移動畫面（或按住空白鍵／滑鼠右鍵拖曳）(H)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/>
+            <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/>
+            <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/>
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+          </svg>
+          <span class="hide-sm">移動</span>
+        </button>
+      </div>
+
+      <!-- Colors -->
+      <div class="tool-group" role="group" aria-label="筆色">
+        <button type="button" class="swatch active" data-color="#dc2626" style="background:#dc2626" title="朱紅色"></button>
+        <button type="button" class="swatch" data-color="#1d4ed8" style="background:#1d4ed8" title="寶藍色"></button>
+        <button type="button" class="swatch" data-color="#111827" style="background:#111827" title="墨黑色"></button>
+        <button type="button" class="swatch" data-color="#15803d" style="background:#15803d" title="翠綠色"></button>
+        <button type="button" class="swatch" data-color="#d97706" style="background:#d97706" title="金橙色"></button>
+        <button type="button" class="swatch" data-color="#facc15" style="background:#facc15" title="螢光黃"></button>
+      </div>
+
+      <!-- Stroke Width -->
+      <div class="tool-group" role="group" aria-label="筆觸粗幼">
+        <button type="button" class="size-btn" data-size="1" title="極細筆（適合放大寫細字）">
+          <span class="size-dot" style="width:4px;height:4px;"></span>
+        </button>
+        <button type="button" class="size-btn active" data-size="2" title="標準筆">
+          <span class="size-dot" style="width:7px;height:7px;"></span>
+        </button>
+        <button type="button" class="size-btn" data-size="3" title="粗筆">
+          <span class="size-dot" style="width:11px;height:11px;"></span>
+        </button>
+        <button type="button" class="size-btn" data-size="4" title="特粗標記">
+          <span class="size-dot" style="width:15px;height:15px;"></span>
+        </button>
+      </div>
+
+      <!-- Undo / Redo / Clear -->
+      <div class="tool-group" role="group" aria-label="編輯操作">
+        <button type="button" class="btn btn-icon" id="btnUndo" title="復原 (Ctrl+Z)" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7v6h6"/>
+            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+          </svg>
+        </button>
+        <button type="button" class="btn btn-icon" id="btnRedo" title="重做 (Ctrl+Y)" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 7v6h-6"/>
+            <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>
+          </svg>
+        </button>
+        <button type="button" class="btn btn-icon btn-danger-ghost" id="btnClear" title="清除全部手寫筆跡" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Zoom Controls -->
+      <div class="tool-group" role="group" aria-label="縮放控制">
+        <button type="button" class="btn btn-icon" id="btnZoomOut" title="縮小 (-)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
+        </button>
+        <span class="zoom-label" id="zoomLabel">100%</span>
+        <button type="button" class="btn btn-icon" id="btnZoomIn" title="放大 (+)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <line x1="11" y1="8" x2="11" y2="14"/>
+            <line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
+        </button>
+        <div class="divider"></div>
+        <button type="button" class="btn" id="btnZoom100" title="自然原大 100% (1)">原大 100%</button>
+        <button type="button" class="btn" id="btnZoomFit" title="整頁適合畫面 (0)">適合畫面</button>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- Pen-only mode & Zoom Fullscreen -->
+      <button type="button" class="btn btn-upload" id="btnPenOnly" title="防手掌誤觸：開啟後只接受手寫筆書寫，手指可直接拖曳縮放">
+        <span id="penOnlyText">防誤觸：關</span>
+      </button>
+
+      <button type="button" class="btn btn-upload" id="btnZoomMode" title="切換 Zoom 演示全螢幕模式">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9"/>
+          <polyline points="9 21 3 21 3 15"/>
+          <line x1="21" y1="3" x2="14" y2="10"/>
+          <line x1="3" y1="21" x2="10" y2="14"/>
+        </svg>
+        <span class="hide-sm">Zoom 全螢幕</span>
+      </button>
+
+      <!-- Save Burned JPG -->
+      <button type="button" class="btn btn-save" id="btnSaveJpg" title="將所有手寫筆跡永久刻死在原解像度 A4 JPG 並下載">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/>
+          <polyline points="7 3 7 8 15 8"/>
+        </svg>
+        <span>永久儲存 JPG</span>
+      </button>
+    </header>
+
+    <!-- Main Interactive Canvas Viewport -->
+    <main class="viewport cursor-pen" id="viewport">
+      <div class="stage" id="stage">
+        <canvas id="baseCanvas"></canvas>
+        <canvas id="inkCanvas"></canvas>
+        <canvas id="previewCanvas"></canvas>
+      </div>
+
+      <div class="drop-overlay" id="dropOverlay">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+        <span>放開滑鼠即可匯入 A4 命盤 JPG</span>
+      </div>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="badge" id="fileInfoBadge">範例命盤 (A4 1240 × 1754)</span>
+        <span id="strokeCountLabel">筆跡數：0</span>
+      </div>
+      <div class="status-right">
+        <span>提示：滾輪縮放｜按住 <b>空白鍵</b> 或 <b>滑鼠右鍵</b> 拖曳移動｜支援直接拖放或 Ctrl+V 貼上 JPG</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Clear Confirmation Modal -->
+  <div class="modal-backdrop" id="clearModal" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+    <div class="modal">
+      <h3 id="clearModalTitle">清除全部手寫筆跡？</h3>
+      <p>此操作只會清除你寫上去的筆跡，原本的 A4 命盤底圖會完整保留。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-modal-cancel" id="btnCancelClear">取消</button>
+        <button type="button" class="btn btn-modal-confirm" id="btnConfirmClear">確定清除</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // DOM References
+      const appEl = document.getElementById('app');
+      const viewport = document.getElementById('viewport');
+      const stage = document.getElementById('stage');
+      const baseCanvas = document.getElementById('baseCanvas');
+      const inkCanvas = document.getElementById('inkCanvas');
+      const previewCanvas = document.getElementById('previewCanvas');
+      const baseCtx = baseCanvas.getContext('2d');
+      const inkCtx = inkCanvas.getContext('2d');
+      const previewCtx = previewCanvas.getContext('2d');
+
+      const fileInput = document.getElementById('fileInput');
+      const btnOpenFile = document.getElementById('btnOpenFile');
+      const btnUndo = document.getElementById('btnUndo');
+      const btnRedo = document.getElementById('btnRedo');
+      const btnClear = document.getElementById('btnClear');
+      const btnZoomIn = document.getElementById('btnZoomIn');
+      const btnZoomOut = document.getElementById('btnZoomOut');
+      const btnZoom100 = document.getElementById('btnZoom100');
+      const btnZoomFit = document.getElementById('btnZoomFit');
+      const zoomLabel = document.getElementById('zoomLabel');
+      const btnPenOnly = document.getElementById('btnPenOnly');
+      const penOnlyText = document.getElementById('penOnlyText');
+      const btnZoomMode = document.getElementById('btnZoomMode');
+      const btnSaveJpg = document.getElementById('btnSaveJpg');
+      const dropOverlay = document.getElementById('dropOverlay');
+      const fileInfoBadge = document.getElementById('fileInfoBadge');
+      const strokeCountLabel = document.getElementById('strokeCountLabel');
+      const toastEl = document.getElementById('toast');
+      const clearModal = document.getElementById('clearModal');
+      const btnCancelClear = document.getElementById('btnCancelClear');
+      const btnConfirmClear = document.getElementById('btnConfirmClear');
+
+      // Application State
+      const state = {
+        imgWidth: 1240,
+        imgHeight: 1754,
+        fileName: '風水命盤範例',
+        scale: 1,
+        panX: 0,
+        panY: 0,
+        minScale: 0.15,
+        maxScale: 6,
+        tool: 'pen',        // 'pen' | 'highlighter' | 'eraser' | 'pan'
+        color: '#dc2626',
+        sizeLevel: 2,       // 1..4
+        penOnly: false,
+        spaceDown: false,
+        strokes: [],        // Array of committed strokes in native image coordinates
+        redoStack: [],
+        activeStroke: null,
+        isDrawing: false,
+        isPanning: false,
+        panPointerId: null,
+        panStartX: 0,
+        panStartY: 0,
+        panOriginX: 0,
+        panOriginY: 0,
+        activePointers: new Map(),
+        pinchStartDist: 0,
+        pinchStartScale: 1,
+        pinchCenterX: 0,
+        pinchCenterY: 0,
+        toastTimer: null
+      };
+
+      // Stroke widths scale cleanly with image resolution so thin writing feels consistent on 1240px or 3508px A4 JPGs
+      function getNativeStrokeWidth(tool, level) {
+        const resFactor = Math.max(0.8, Math.min(3.5, state.imgWidth / 1240));
+        if (tool === 'highlighter') {
+          const map = { 1: 18, 2: 28, 3: 42, 4: 60 };
+          return (map[level] || 28) * resFactor;
+        }
+        if (tool === 'eraser') {
+          const map = { 1: 14, 2: 26, 3: 44, 4: 72 };
+          return (map[level] || 26) * resFactor;
+        }
+        // Pen
+        const map = { 1: 2.2, 2: 4.0, 3: 7.0, 4: 11.5 };
+        return (map[level] || 4.0) * resFactor;
+      }
+
+      // Toast helper
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2800);
+      }
+
+      // Apply CSS transform to stage
+      function updateTransform() {
+        stage.style.width = state.imgWidth + 'px';
+        stage.style.height = state.imgHeight + 'px';
+        stage.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.scale})`;
+        zoomLabel.textContent = Math.round(state.scale * 100) + '%';
+      }
+
+      function zoomFit() {
+        const rect = viewport.getBoundingClientRect();
+        const pad = 28;
+        const availW = Math.max(100, rect.width - pad * 2);
+        const availH = Math.max(100, rect.height - pad * 2);
+        const s = Math.min(availW / state.imgWidth, availH / state.imgHeight);
+        state.scale = Math.max(state.minScale, Math.min(state.maxScale, s));
+        state.panX = (rect.width - state.imgWidth * state.scale) / 2;
+        state.panY = (rect.height - state.imgHeight * state.scale) / 2;
+        updateTransform();
+      }
+
+      function zoomTo100() {
+        const rect = viewport.getBoundingClientRect();
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        zoomAtPoint(1.0, centerX, centerY);
+      }
+
+      function zoomAtPoint(newScale, viewX, viewY) {
+        const clamped = Math.max(state.minScale, Math.min(state.maxScale, newScale));
+        const imgX = (viewX - state.panX) / state.scale;
+        const imgY = (viewY - state.panY) / state.scale;
+        state.scale = clamped;
+        state.panX = viewX - imgX * state.scale;
+        state.panY = viewY - imgY * state.scale;
+        updateTransform();
+      }
+
+      // Convert viewport client coordinates to native A4 image coordinates
+      function clientToImage(clientX, clientY) {
+        const rect = viewport.getBoundingClientRect();
+        const vx = clientX - rect.left;
+        const vy = clientY - rect.top;
+        return {
+          x: (vx - state.panX) / state.scale,
+          y: (vy - state.panY) / state.scale
+        };
+      }
+
+      // Render a single stroke onto a given 2D context
+      function drawStroke(ctx, stroke) {
+        const pts = stroke.points;
+        if (!pts || pts.length === 0) return;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (stroke.tool === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = 'rgba(0,0,0,1)';
+          ctx.fillStyle = 'rgba(0,0,0,1)';
+          ctx.globalAlpha = 1;
+        } else if (stroke.tool === 'highlighter') {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = stroke.color;
+          ctx.fillStyle = stroke.color;
+          ctx.globalAlpha = 0.34;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = stroke.color;
+          ctx.fillStyle = stroke.color;
+          ctx.globalAlpha = 1;
+        }
+
+        if (pts.length === 1) {
+          const r = Math.max(0.8, (stroke.width * (pts[0].p || 1)) / 2);
+          ctx.beginPath();
+          ctx.arc(pts[0].x, pts[0].y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          return;
+        }
+
+        // Highlighter & eraser use uniform smooth path for even opacity
+        if (stroke.tool === 'highlighter' || stroke.tool === 'eraser') {
+          ctx.lineWidth = stroke.width;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length - 1; i++) {
+            const midX = (pts[i].x + pts[i + 1].x) / 2;
+            const midY = (pts[i].y + pts[i + 1].y) / 2;
+            ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+          }
+          const last = pts[pts.length - 1];
+          ctx.lineTo(last.x, last.y);
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        // Pen: smooth quadratic segments with natural stylus pressure variation
+        for (let i = 1; i < pts.length; i++) {
+          const p0 = pts[i - 1];
+          const p1 = pts[i];
+          const prevMidX = i === 1 ? p0.x : (pts[i - 2].x + p0.x) / 2;
+          const prevMidY = i === 1 ? p0.y : (pts[i - 2].y + p0.y) / 2;
+          const curMidX = (p0.x + p1.x) / 2;
+          const curMidY = (p0.y + p1.y) / 2;
+
+          const pressureFactor = ((p0.p || 1) + (p1.p || 1)) / 2;
+          ctx.lineWidth = Math.max(0.8, stroke.width * pressureFactor);
+          ctx.beginPath();
+          ctx.moveTo(prevMidX, prevMidY);
+          ctx.quadraticCurveTo(p0.x, p0.y, curMidX, curMidY);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Redraw all committed strokes on inkCanvas
+      function redrawInk() {
+        inkCtx.clearRect(0, 0, state.imgWidth, state.imgHeight);
+        for (let i = 0; i < state.strokes.length; i++) {
+          drawStroke(inkCtx, state.strokes[i]);
+        }
+        updateActionButtons();
+      }
+
+      function updateActionButtons() {
+        btnUndo.disabled = state.strokes.length === 0;
+        btnRedo.disabled = state.redoStack.length === 0;
+        btnClear.disabled = state.strokes.length === 0;
+        strokeCountLabel.textContent = `筆跡數：${state.strokes.length}`;
+      }
+
+      // Update viewport cursor style
+      function updateCursor() {
+        viewport.classList.remove('cursor-pen', 'cursor-pan', 'cursor-panning');
+        if (state.isPanning) {
+          viewport.classList.add('cursor-panning');
+        } else if (state.tool === 'pan' || state.spaceDown) {
+          viewport.classList.add('cursor-pan');
+        } else {
+          viewport.classList.add('cursor-pen');
+        }
+      }
+
+      // Set active tool
+      function setTool(tool) {
+        state.tool = tool;
+        document.querySelectorAll('[data-tool]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tool === tool);
+        });
+        updateCursor();
+      }
+
+      // Load any Image object into baseCanvas at native full resolution
+      function loadImageToCanvas(img, name) {
+        state.imgWidth = img.naturalWidth || img.width;
+        state.imgHeight = img.naturalHeight || img.height;
+        state.fileName = name ? name.replace(/\.[^.]+$/, '') : '風水命盤';
+
+        baseCanvas.width = state.imgWidth;
+        baseCanvas.height = state.imgHeight;
+        inkCanvas.width = state.imgWidth;
+        inkCanvas.height = state.imgHeight;
+        previewCanvas.width = state.imgWidth;
+        previewCanvas.height = state.imgHeight;
+
+        baseCtx.fillStyle = '#ffffff';
+        baseCtx.fillRect(0, 0, state.imgWidth, state.imgHeight);
+        baseCtx.drawImage(img, 0, 0, state.imgWidth, state.imgHeight);
+
+        state.strokes = [];
+        state.redoStack = [];
+        previewCtx.clearRect(0, 0, state.imgWidth, state.imgHeight);
+        redrawInk();
+
+        fileInfoBadge.textContent = `${state.fileName} (${state.imgWidth} × ${state.imgHeight})`;
+        zoomFit();
+      }
+
+      // Generate a realistic A4 Feng Shui 九宮飛星 chart sample on startup so user can test immediately
+      function renderSampleA4Chart() {
+        const w = 1240;
+        const h = 1754;
+        state.imgWidth = w;
+        state.imgHeight = h;
+        state.fileName = '風水命盤範例';
+
+        baseCanvas.width = w;
+        baseCanvas.height = h;
+        inkCanvas.width = w;
+        inkCanvas.height = h;
+        previewCanvas.width = w;
+        previewCanvas.height = h;
+
+        const c = baseCtx;
+        c.fillStyle = '#fffdf8';
+        c.fillRect(0, 0, w, h);
+
+        // Outer border
+        c.strokeStyle = '#2c2520';
+        c.lineWidth = 4;
+        c.strokeRect(56, 56, w - 112, h - 112);
+        c.lineWidth = 1.5;
+        c.strokeRect(66, 66, w - 132, h - 132);
+
+        // Header
+        c.fillStyle = '#1f1a17';
+        c.textAlign = 'center';
+        c.font = 'bold 46px "PingFang HK", "Microsoft JhengHei", serif';
+        c.fillText('九 宮 飛 星 風 水 命 盤 報 告', w / 2, 150);
+
+        c.font = '22px "PingFang HK", "Microsoft JhengHei", sans-serif';
+        c.fillStyle = '#57534e';
+        c.fillText('A4 測試示範底圖（請點擊左上角「開啟 A4 圖片」或直接拖入你的命盤 JPG）', w / 2, 198);
+
+        // Client info bar
+        c.strokeStyle = '#78716c';
+        c.lineWidth = 1.5;
+        c.strokeRect(96, 232, w - 192, 92);
+        c.textAlign = 'left';
+        c.fillStyle = '#292524';
+        c.font = '22px "PingFang HK", "Microsoft JhengHei", sans-serif';
+        c.fillText('客戶姓名：範例貴客　　　坐向：坐壬向丙（下元九運）', 124, 270);
+        c.fillText('流年飛星：丙午年　　　　用途：Zoom 線上風水批註與客戶存檔', 124, 306);
+
+        // 3x3 Lo Shu Grid
+        const gridX = 96;
+        const gridY = 360;
+        const gridSize = w - 192; // 1048
+        const cell = gridSize / 3;
+
+        const palaces = [
+          { dir: '東南・巽宮', mountain: '山 8', water: '向 1', base: '運 8', annual: '年 9', note: '木火通明・文昌位' },
+          { dir: '正南・離宮', mountain: '山 4', water: '向 5', base: '運 4', annual: '年 5', note: '五黃煞位・宜靜忌動' },
+          { dir: '西南・坤宮', mountain: '山 6', water: '向 3', base: '運 6', annual: '年 7', note: '金木相戰・防口舌' },
+          { dir: '正東・震宮', mountain: '山 7', water: '向 2', base: '運 7', annual: '年 8', note: '天醫財位・可催旺' },
+          { dir: '中宮・太極', mountain: '山 9', water: '向 9', base: '運 9', annual: '年 1', note: '九紫當旺・中宮聚氣' },
+          { dir: '正西・兌宮', mountain: '山 2', water: '向 7', base: '運 2', annual: '年 3', note: '是非星臨・宜化洩' },
+          { dir: '東北・艮宮', mountain: '山 3', water: '向 6', base: '運 3', annual: '年 4', note: '文曲臨門・利學業' },
+          { dir: '正北・坎宮', mountain: '山 5', water: '向 4', base: '運 5', annual: '年 6', note: '武曲催官・偏財位' },
+          { dir: '西北・乾宮', mountain: '山 1', water: '向 8', base: '運 1', annual: '年 2', note: '病符星到・宜放銅器' }
+        ];
+
+        c.strokeStyle = '#292524';
+        c.lineWidth = 3;
+        c.strokeRect(gridX, gridY, gridSize, gridSize);
+
+        for (let r = 0; r < 3; r++) {
+          for (let col = 0; col < 3; col++) {
+            const x = gridX + col * cell;
+            const y = gridY + r * cell;
+            const p = palaces[r * 3 + col];
+
+            c.strokeStyle = '#44403c';
+            c.lineWidth = 2;
+            c.strokeRect(x, y, cell, cell);
+
+            // Palace header
+            c.fillStyle = '#f5f0e6';
+            c.fillRect(x + 2, y + 2, cell - 4, 46);
+            c.fillStyle = '#44403c';
+            c.font = 'bold 22px "PingFang HK", "Microsoft JhengHei", sans-serif';
+            c.textAlign = 'center';
+            c.fillText(p.dir, x + cell / 2, y + 33);
+
+            // Mountain / Water stars
+            c.font = 'bold 26px "PingFang HK", "Microsoft JhengHei", sans-serif';
+            c.fillStyle = '#991b1b';
+            c.textAlign = 'left';
+            c.fillText(p.mountain, x + 26, y + 96);
+
+            c.fillStyle = '#1e40af';
+            c.textAlign = 'right';
+            c.fillText(p.water, x + cell - 26, y + 96);
+
+            // Base star big center
+            c.fillStyle = '#1c1917';
+            c.font = 'bold 54px "PingFang HK", "Microsoft JhengHei", serif';
+            c.textAlign = 'center';
+            c.fillText(p.base, x + cell / 2, y + 188);
+
+            // Annual star
+            c.fillStyle = '#b45309';
+            c.font = 'bold 22px "PingFang HK", "Microsoft JhengHei", sans-serif';
+            c.fillText(p.annual, x + cell / 2, y + 236);
+
+            // Footer note
+            c.fillStyle = '#57534e';
+            c.font = '19px "PingFang HK", "Microsoft JhengHei", sans-serif';
+            c.fillText(p.note, x + cell / 2, y + cell - 28);
+          }
+        }
+
+        // Handwriting notes area at bottom of A4
+        const noteY = gridY + gridSize + 36;
+        const noteH = h - noteY - 96;
+        c.strokeStyle = '#78716c';
+        c.lineWidth = 1.5;
+        c.strokeRect(96, noteY, gridSize, noteH);
+
+        c.fillStyle = '#44403c';
+        c.textAlign = 'left';
+        c.font = 'bold 24px "PingFang HK", "Microsoft JhengHei", sans-serif';
+        c.fillText('師傅手寫重點批註區：', 120, noteY + 42);
+
+        c.strokeStyle = '#e7e5e4';
+        c.lineWidth = 1;
+        for (let ly = noteY + 86; ly < noteY + noteH - 20; ly += 48) {
+          c.beginPath();
+          c.moveTo(120, ly);
+          c.lineTo(w - 120, ly);
+          c.stroke();
+        }
+
+        fileInfoBadge.textContent = `範例命盤 (A4 ${w} × ${h})`;
+        redrawInk();
+        zoomFit();
+      }
+
+      // Handle file loading from input / drop / paste
+      function handleFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('請匯入 JPG 或 PNG 格式的圖片檔案');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            loadImageToCanvas(img, file.name);
+            showToast(`已載入：${file.name}（原解像度 ${img.naturalWidth} × ${img.naturalHeight}）`);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Pointer Events for Drawing, Panning, and Pinch Zoom
+      viewport.addEventListener('pointerdown', (e) => {
+        // Ignore right-click context menu later
+        state.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+
+        // Two-finger pinch zoom & pan on touchscreens
+        if (state.activePointers.size === 2) {
+          cancelActiveStroke();
+          const pts = Array.from(state.activePointers.values());
+          state.pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          state.pinchStartScale = state.scale;
+          const rect = viewport.getBoundingClientRect();
+          state.pinchCenterX = ((pts[0].x + pts[1].x) / 2) - rect.left;
+          state.pinchCenterY = ((pts[0].y + pts[1].y) / 2) - rect.top;
+          state.panOriginX = state.panX;
+          state.panOriginY = state.panY;
+          return;
+        }
+
+        const isMiddleOrRight = e.button === 1 || e.button === 2;
+        const isTouchInPenOnly = state.penOnly && e.pointerType === 'touch';
+        const shouldPan = state.tool === 'pan' || state.spaceDown || isMiddleOrRight || isTouchInPenOnly;
+
+        if (shouldPan) {
+          state.isPanning = true;
+          state.panPointerId = e.pointerId;
+          state.panStartX = e.clientX;
+          state.panStartY = e.clientY;
+          state.panOriginX = state.panX;
+          state.panOriginY = state.panY;
+          viewport.setPointerCapture(e.pointerId);
+          updateCursor();
+          return;
+        }
+
+        if (e.button !== 0) return;
+
+        // Start drawing stroke
+        const pt = clientToImage(e.clientX, e.clientY);
+        const rawPressure = e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.65;
+        const pFactor = 0.55 + rawPressure * 0.7;
+
+        state.isDrawing = true;
+        state.activeStroke = {
+          tool: state.tool,
+          color: state.color,
+          width: getNativeStrokeWidth(state.tool, state.sizeLevel),
+          points: [{ x: pt.x, y: pt.y, p: pFactor }]
+        };
+        viewport.setPointerCapture(e.pointerId);
+
+        if (state.tool === 'eraser') {
+          drawStroke(inkCtx, state.activeStroke);
+        } else {
+          previewCtx.clearRect(0, 0, state.imgWidth, state.imgHeight);
+          drawStroke(previewCtx, state.activeStroke);
+        }
+      });
+
+      viewport.addEventListener('pointermove', (e) => {
+        if (state.activePointers.has(e.pointerId)) {
+          state.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+        }
+
+        // Pinch zoom
+        if (state.activePointers.size === 2) {
+          const pts = Array.from(state.activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (state.pinchStartDist > 10) {
+            const rect = viewport.getBoundingClientRect();
+            const curCenterX = ((pts[0].x + pts[1].x) / 2) - rect.left;
+            const curCenterY = ((pts[0].y + pts[1].y) / 2) - rect.top;
+            const targetScale = state.pinchStartScale * (dist / state.pinchStartDist);
+            zoomAtPoint(targetScale, curCenterX, curCenterY);
+          }
+          return;
+        }
+
+        if (state.isPanning && e.pointerId === state.panPointerId) {
+          state.panX = state.panOriginX + (e.clientX - state.panStartX);
+          state.panY = state.panOriginY + (e.clientY - state.panStartY);
+          updateTransform();
+          return;
+        }
+
+        if (!state.isDrawing || !state.activeStroke) return;
+
+        // Use coalesced events when supported for ultra-smooth stylus handwriting
+        const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
+        const pts = state.activeStroke.points;
+
+        for (let i = 0; i < events.length; i++) {
+          const ev = events[i];
+          const pt = clientToImage(ev.clientX, ev.clientY);
+          const last = pts[pts.length - 1];
+          const dist = Math.hypot(pt.x - last.x, pt.y - last.y);
+          if (dist < 0.7) continue;
+          const rawPressure = ev.pointerType === 'pen' && ev.pressure > 0 ? ev.pressure : 0.65;
+          const pFactor = 0.55 + rawPressure * 0.7;
+          pts.push({ x: pt.x, y: pt.y, p: pFactor });
+        }
+
+        if (state.tool === 'eraser') {
+          // Incremental erase preview directly on inkCanvas
+          redrawInk();
+          drawStroke(inkCtx, state.activeStroke);
+        } else {
+          previewCtx.clearRect(0, 0, state.imgWidth, state.imgHeight);
+          drawStroke(previewCtx, state.activeStroke);
+        }
+      });
+
+      function finishPointer(e) {
+        state.activePointers.delete(e.pointerId);
+
+        if (state.isPanning && e.pointerId === state.panPointerId) {
+          state.isPanning = false;
+          state.panPointerId = null;
+          updateCursor();
+          return;
+        }
+
+        if (state.isDrawing && state.activeStroke) {
+          state.strokes.push(state.activeStroke);
+          state.redoStack = [];
+          state.activeStroke = null;
+          state.isDrawing = false;
+          previewCtx.clearRect(0, 0, state.imgWidth, state.imgHeight);
+          redrawInk();
+        }
+      }
+
+      function cancelActiveStroke() {
+        if (state.isDrawing) {
+          state.activeStroke = null;
+          state.isDrawing = false;
+          previewCtx.clearRect(0, 0, state.imgWidth, state.imgHeight);
+          redrawInk();
+        }
+      }
+
+      viewport.addEventListener('pointerup', finishPointer);
+      viewport.addEventListener('pointercancel', finishPointer);
+      viewport.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      // Mouse Wheel Zoom (smoothly anchored to cursor)
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rect = viewport.getBoundingClientRect();
+        const vx = e.clientX - rect.left;
+        const vy = e.clientY - rect.top;
+        const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+        zoomAtPoint(state.scale * factor, vx, vy);
+      }, { passive: false });
+
+      // Toolbar Controls
+      btnOpenFile.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFile(e.target.files[0]);
+          fileInput.value = '';
+        }
+      });
+
+      document.querySelectorAll('[data-tool]').forEach((btn) => {
+        btn.addEventListener('click', () => setTool(btn.dataset.tool));
+      });
+
+      document.querySelectorAll('.swatch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.color = btn.dataset.color;
+          document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+          btn.classList.add('active');
+          if (state.tool === 'eraser' || state.tool === 'pan') {
+            setTool('pen');
+          }
+        });
+      });
+
+      document.querySelectorAll('.size-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.sizeLevel = Number(btn.dataset.size);
+          document.querySelectorAll('.size-btn').forEach(s => s.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      btnUndo.addEventListener('click', () => {
+        if (state.strokes.length === 0) return;
+        state.redoStack.push(state.strokes.pop());
+        redrawInk();
+      });
+
+      btnRedo.addEventListener('click', () => {
+        if (state.redoStack.length === 0) return;
+        state.strokes.push(state.redoStack.pop());
+        redrawInk();
+      });
+
+      // Clear Modal
+      btnClear.addEventListener('click', () => {
+        if (state.strokes.length === 0) return;
+        clearModal.classList.add('open');
+      });
+
+      btnCancelClear.addEventListener('click', () => {
+        clearModal.classList.remove('open');
+      });
+
+      clearModal.addEventListener('click', (e) => {
+        if (e.target === clearModal) clearModal.classList.remove('open');
+      });
+
+      btnConfirmClear.addEventListener('click', () => {
+        state.strokes = [];
+        state.redoStack = [];
+        redrawInk();
+        clearModal.classList.remove('open');
+        showToast('已清除全部手寫筆跡');
+      });
+
+      // Zoom Buttons
+      btnZoomIn.addEventListener('click', () => {
+        const rect = viewport.getBoundingClientRect();
+        zoomAtPoint(state.scale * 1.25, rect.width / 2, rect.height / 2);
+      });
+
+      btnZoomOut.addEventListener('click', () => {
+        const rect = viewport.getBoundingClientRect();
+        zoomAtPoint(state.scale / 1.25, rect.width / 2, rect.height / 2);
+      });
+
+      btnZoom100.addEventListener('click', zoomTo100);
+      btnZoomFit.addEventListener('click', zoomFit);
+
+      // Pen-Only Palm Rejection Toggle
+      btnPenOnly.addEventListener('click', () => {
+        state.penOnly = !state.penOnly;
+        penOnlyText.textContent = state.penOnly ? '防誤觸：開' : '防誤觸：關';
+        btnPenOnly.classList.toggle('active', state.penOnly);
+        showToast(state.penOnly ? '已開啟防手掌誤觸：只限手寫筆書寫，手指可拖曳畫面' : '已關閉防誤觸：滑鼠、手指、手寫筆皆可書寫');
+      });
+
+      // Zoom Fullscreen Presentation Mode
+      btnZoomMode.addEventListener('click', () => {
+        const entering = !appEl.classList.contains('zoom-mode');
+        appEl.classList.toggle('zoom-mode', entering);
+        btnZoomMode.classList.toggle('active', entering);
+        if (entering) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+          showToast('已進入 Zoom 演示模式（可隨時共享此視窗講解）');
+        } else {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        }
+        setTimeout(zoomFit, 120);
+      });
+
+      // Permanently Burn Ink into Full-Resolution A4 JPG & Download
+      btnSaveJpg.addEventListener('click', () => {
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = state.imgWidth;
+        exportCanvas.height = state.imgHeight;
+        const exCtx = exportCanvas.getContext('2d');
+
+        // 1. White background + full native A4 chart
+        exCtx.fillStyle = '#ffffff';
+        exCtx.fillRect(0, 0, state.imgWidth, state.imgHeight);
+        exCtx.drawImage(baseCanvas, 0, 0);
+
+        // 2. Permanently flatten ink layer on top
+        exCtx.drawImage(inkCanvas, 0, 0);
+
+        const dataUrl = exportCanvas.toDataURL('image/jpeg', 0.94);
+        const link = document.createElement('a');
+        link.download = `${state.fileName}_批註版.jpg`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showToast(`已永久刻入原解像度 JPG 並下載：${state.fileName}_批註版.jpg`);
+      });
+
+      // Drag & Drop JPG anywhere
+      let dragCounter = 0;
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragCounter++;
+        dropOverlay.classList.add('visible');
+      });
+      window.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+      window.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragCounter--;
+        if (dragCounter <= 0) {
+          dragCounter = 0;
+          dropOverlay.classList.remove('visible');
+        }
+      });
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragCounter = 0;
+        dropOverlay.classList.remove('visible');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      // Paste image from clipboard (Ctrl+V)
+      window.addEventListener('paste', (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.startsWith('image/')) {
+            handleFile(items[i].getAsFile());
+            break;
+          }
+        }
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && !state.spaceDown) {
+          e.preventDefault();
+          state.spaceDown = true;
+          updateCursor();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) btnRedo.click();
+          else btnUndo.click();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          btnRedo.click();
+          return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        const k = e.key.toLowerCase();
+        if (k === 'p') setTool('pen');
+        else if (k === 'm') setTool('highlighter');
+        else if (k === 'e') setTool('eraser');
+        else if (k === 'h') setTool('pan');
+        else if (k === '0') zoomFit();
+        else if (k === '1') zoomTo100();
+        else if (k === '=' || k === '+') btnZoomIn.click();
+        else if (k === '-') btnZoomOut.click();
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space') {
+          state.spaceDown = false;
+          updateCursor();
+        }
+      });
+
+      // Re-fit gently on initial resize if needed
+      window.addEventListener('resize', () => {
+        updateTransform();
+      });
+
+      // Initialize with sample A4 chart
+      renderSampleA4Chart();
+    })();
+  </script>
+</body>
+</html>
