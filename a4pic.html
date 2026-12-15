@@ -33,6 +33,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif;
@@ -59,6 +60,9 @@
       height: 38px;
       overflow-x: auto;
       overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      overscroll-behavior-x: contain;
       scrollbar-width: none;
     }
 
@@ -333,6 +337,7 @@
       background-size: 24px 24px;
       background-color: var(--bg);
       touch-action: none;
+      overscroll-behavior: none;
     }
 
     .viewport.cursor-pen {
@@ -685,6 +690,9 @@
       .hide-xs {
         display: none;
       }
+      .spacer {
+        display: none;
+      }
       .statusbar {
         display: none;
       }
@@ -942,11 +950,18 @@
     <div class="popover" id="popoverMore" role="menu" aria-label="更多功能選單">
       <div class="popover-title">畫面與進階設定</div>
       <div class="popover-col">
-        <button type="button" class="btn btn-menu-item" id="btnPenOnly" title="防手掌誤觸：開啟後只接受手寫筆書寫，手指可直接拖曳縮放">
+        <button type="button" class="btn btn-menu-item" id="btnLockView" title="鎖緊目前 A4 畫面位置與縮放，防止誤拖曳或誤縮放，鎖定後仍可正常寫字">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span id="lockViewText">鎖定畫面：關</span>
+        </button>
+        <button type="button" class="btn btn-menu-item" id="btnPenOnly" title="只限手寫筆：開啟後手掌或手指碰到螢幕不會誤畫筆跡">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
-          <span id="penOnlyText">防誤觸：關</span>
+          <span id="penOnlyText">防手掌誤畫：關</span>
         </button>
         <button type="button" class="btn btn-menu-item" id="btnZoomMode" title="切換 Zoom 演示全螢幕模式">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1068,6 +1083,8 @@
       const activeColorDot = document.getElementById('activeColorDot');
       const activeToolIcon = document.getElementById('activeToolIcon');
       const activeToolName = document.getElementById('activeToolName');
+      const btnLockView = document.getElementById('btnLockView');
+      const lockViewText = document.getElementById('lockViewText');
       const btnPenOnly = document.getElementById('btnPenOnly');
       const penOnlyText = document.getElementById('penOnlyText');
       const btnZoomMode = document.getElementById('btnZoomMode');
@@ -1153,6 +1170,7 @@
         textDragStartY: 0,
         textDragOriginImgX: 0,
         textDragOriginImgY: 0,
+        viewLocked: false,
         penOnly: false,
         spaceDown: false,
         strokes: [],
@@ -1474,7 +1492,7 @@
         stage.style.width = state.imgWidth + 'px';
         stage.style.height = state.imgHeight + 'px';
         stage.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.scale})`;
-        zoomLabel.textContent = Math.round(state.scale * 100) + '%';
+        zoomLabel.textContent = (state.viewLocked ? '🔒' : '') + Math.round(state.scale * 100) + '%';
         if (state.textDraft) syncTextEditorVisuals();
       }
 
@@ -1904,6 +1922,7 @@
 
         if (state.activePointers.size === 2) {
           cancelActiveStroke();
+          if (state.viewLocked) return;
           const pts = Array.from(state.activePointers.values());
           state.pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           state.pinchStartScale = state.scale;
@@ -1920,6 +1939,10 @@
         const shouldPan = state.tool === 'pan' || state.spaceDown || isMiddleOrRight || isTouchInPenOnly;
 
         if (shouldPan) {
+          if (state.viewLocked) {
+            showToast('畫面已鎖定，請先在「⋯」解除鎖定畫面再移動');
+            return;
+          }
           state.isPanning = true;
           state.panPointerId = e.pointerId;
           state.panStartX = e.clientX;
@@ -1993,6 +2016,7 @@
         }
 
         if (state.activePointers.size === 2) {
+          if (state.viewLocked) return;
           const pts = Array.from(state.activePointers.values());
           const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           if (state.pinchStartDist > 10) {
@@ -2112,6 +2136,7 @@
 
       viewport.addEventListener('wheel', (e) => {
         e.preventDefault();
+        if (state.viewLocked) return;
         const rect = viewport.getBoundingClientRect();
         const vx = e.clientX - rect.left;
         const vy = e.clientY - rect.top;
@@ -2217,11 +2242,27 @@
         closeAllPopovers();
       });
 
+      btnLockView.addEventListener('click', () => {
+        state.viewLocked = !state.viewLocked;
+        lockViewText.textContent = state.viewLocked ? '鎖定畫面：開' : '鎖定畫面：關';
+        btnLockView.classList.toggle('active', state.viewLocked);
+        updateTransform();
+        showToast(state.viewLocked ? '已鎖緊畫面位置與縮放，防止誤觸移動，仍可正常書寫' : '已解除畫面鎖定，可自由縮放與拖曳');
+      });
+
       btnPenOnly.addEventListener('click', () => {
         state.penOnly = !state.penOnly;
-        penOnlyText.textContent = state.penOnly ? '防誤觸：開' : '防誤觸：關';
+        penOnlyText.textContent = state.penOnly ? '防手掌誤畫：開' : '防手掌誤畫：關';
         btnPenOnly.classList.toggle('active', state.penOnly);
-        showToast(state.penOnly ? '已開啟防誤觸：只限手寫筆書寫，手指可拖曳畫面' : '已關閉防誤觸：滑鼠、手指、手寫筆皆可書寫');
+        showToast(state.penOnly ? '已開啟防手掌誤畫：只限手寫筆書寫，手指不會誤畫' : '已關閉防手掌誤畫：滑鼠、手指、手寫筆皆可書寫');
+      });
+
+      // Prevent accidental tab close / refresh wiping unsaved annotations
+      window.addEventListener('beforeunload', (e) => {
+        if (state.strokes.length > 0) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
       });
 
       btnZoomMode.addEventListener('click', () => {
