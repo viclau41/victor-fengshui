@@ -419,6 +419,16 @@
       background: var(--success-hover);
     }
 
+    .text-mini-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .text-mini-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+
     .text-mini-pt {
       font-size: 11px;
       font-weight: 600;
@@ -1002,8 +1012,11 @@
       <button type="button" class="text-mini-btn" id="textMiniPtDown" title="縮小 pt">A-</button>
       <span class="text-mini-pt" id="textMiniPtLabel">14pt</span>
       <button type="button" class="text-mini-btn" id="textMiniPtUp" title="放大 pt">A+</button>
+      <button type="button" class="text-mini-btn" id="textMiniFont" title="切換字型：黑體／楷體／明體">黑體</button>
+      <button type="button" class="text-mini-btn active" id="textMiniBold" title="切換粗體"><b>B</b></button>
       <button type="button" class="text-mini-btn confirm" id="textMiniConfirm" title="確定放入圖紙 (Ctrl+Enter)">✓ 放入</button>
-      <button type="button" class="text-mini-btn" id="textMiniCancel" title="取消 (Esc)">✕</button>
+      <button type="button" class="text-mini-btn danger" id="textMiniDelete" title="刪除此文字">刪</button>
+      <button type="button" class="text-mini-btn" id="textMiniCancel" title="取消還原 (Esc)">✕</button>
     </div>
     <textarea class="text-live-input" id="textLiveInput" rows="1" placeholder="輸入批註文字..."></textarea>
   </div>
@@ -1078,7 +1091,10 @@
       const textMiniPtDown = document.getElementById('textMiniPtDown');
       const textMiniPtUp = document.getElementById('textMiniPtUp');
       const textMiniPtLabel = document.getElementById('textMiniPtLabel');
+      const textMiniFont = document.getElementById('textMiniFont');
+      const textMiniBold = document.getElementById('textMiniBold');
       const textMiniConfirm = document.getElementById('textMiniConfirm');
+      const textMiniDelete = document.getElementById('textMiniDelete');
       const textMiniCancel = document.getElementById('textMiniCancel');
       const textLiveInput = document.getElementById('textLiveInput');
 
@@ -1096,6 +1112,13 @@
         kai: '"DFKai-SB", "BiauKai", "Kaiti TC", "STKaiti", serif',
         serif: '"PMingLiU", "Songti TC", "Noto Serif TC", Georgia, serif'
       };
+
+      const FONT_LABELS = {
+        sans: '黑體',
+        kai: '楷體',
+        serif: '明體'
+      };
+      const FONT_ORDER = ['sans', 'kai', 'serif'];
 
       const SIZE_NAMES = {
         1: '微細',
@@ -1123,7 +1146,8 @@
         fontPt: 14,         // Real A4 pt size (6..72)
         fontKey: 'sans',    // 'sans' | 'kai' | 'serif'
         fontBold: true,
-        textDraft: null,    // { imgX, imgY } when active text editor is open
+        textDraft: null,    // { imgX, imgY, editingBackup: null | { index, item } }
+        hoveredTextIdx: -1,
         isDraggingText: false,
         textDragStartX: 0,
         textDragStartY: 0,
@@ -1275,19 +1299,133 @@
         textLiveInput.style.height = Math.max(Math.ceil(fontPxOnScreen * 1.45), textLiveInput.scrollHeight + 4) + 'px';
       }
 
+      function getTextBounds(stroke) {
+        const pxSize = ptToNativePx(stroke.pt || 14);
+        const fontFamily = FONT_STACKS[stroke.fontKey] || FONT_STACKS.sans;
+        const weight = stroke.bold ? '700' : '400';
+        const lineHeight = pxSize * 1.25;
+        const lines = (stroke.text || '').split('\n');
+
+        inkCtx.save();
+        inkCtx.font = `${weight} ${pxSize}px ${fontFamily}`;
+        let maxW = pxSize;
+        for (let i = 0; i < lines.length; i++) {
+          maxW = Math.max(maxW, inkCtx.measureText(lines[i]).width);
+        }
+        inkCtx.restore();
+
+        const pad = Math.max(6, pxSize * 0.25);
+        return {
+          x: stroke.x - pad,
+          y: stroke.y - pad,
+          w: maxW + pad * 2,
+          h: lines.length * lineHeight + pad * 2
+        };
+      }
+
+      function findTextStrokeAt(imgX, imgY) {
+        for (let i = state.strokes.length - 1; i >= 0; i--) {
+          const st = state.strokes[i];
+          if (st.type !== 'text') continue;
+          const b = getTextBounds(st);
+          if (imgX >= b.x && imgX <= b.x + b.w && imgY >= b.y && imgY <= b.y + b.h) {
+            return i;
+          }
+        }
+        return -1;
+      }
+
+      function drawHoveredTextBox() {
+        previewCtx.clearRect(0, 0, state.imgWidth, state.imgHeight);
+        if (state.tool !== 'text' || state.textDraft || state.hoveredTextIdx < 0) return;
+        const st = state.strokes[state.hoveredTextIdx];
+        if (!st || st.type !== 'text') return;
+        const b = getTextBounds(st);
+        const lw = Math.max(1.5, 2 / state.scale);
+        previewCtx.save();
+        previewCtx.strokeStyle = '#3b82f6';
+        previewCtx.fillStyle = 'rgba(59, 130, 246, 0.08)';
+        previewCtx.lineWidth = lw;
+        previewCtx.setLineDash([lw * 4, lw * 3]);
+        previewCtx.fillRect(b.x, b.y, b.w, b.h);
+        previewCtx.strokeRect(b.x, b.y, b.w, b.h);
+        previewCtx.restore();
+      }
+
+      function syncFontControlsUI() {
+        document.querySelectorAll('[data-font]').forEach(f => {
+          f.classList.toggle('active', f.dataset.font === state.fontKey);
+        });
+        btnFontBold.classList.toggle('active', state.fontBold);
+        textMiniFont.textContent = FONT_LABELS[state.fontKey] || '黑體';
+        textMiniBold.classList.toggle('active', state.fontBold);
+        activeColorDot.style.background = state.color;
+        document.querySelectorAll('.swatch').forEach(sw => {
+          sw.classList.toggle('active', sw.dataset.color.toLowerCase() === state.color.toLowerCase());
+        });
+      }
+
       function openTextEditorAt(imgX, imgY) {
         if (state.textDraft) commitTextDraft();
-        state.textDraft = { imgX, imgY };
+        state.hoveredTextIdx = -1;
+        previewCtx.clearRect(0, 0, state.imgWidth, state.imgHeight);
+        state.textDraft = { imgX, imgY, editingBackup: null };
         textLiveInput.value = '';
+        textMiniDelete.style.display = 'none';
+        syncFontControlsUI();
+        textEditorBox.classList.add('open');
+        syncTextEditorVisuals();
+        setTimeout(() => textLiveInput.focus(), 10);
+      }
+
+      function reopenExistingText(index) {
+        if (state.textDraft) commitTextDraft();
+        const item = state.strokes[index];
+        if (!item || item.type !== 'text') return;
+
+        // Lift existing text out of ink layer into the live editor so it can be moved, resized, restyled, or edited
+        state.strokes.splice(index, 1);
+        state.hoveredTextIdx = -1;
+        previewCtx.clearRect(0, 0, state.imgWidth, state.imgHeight);
+        redrawInk();
+
+        state.color = item.color || '#dc2626';
+        state.fontKey = item.fontKey || 'sans';
+        state.fontBold = item.bold !== false;
+        setFontPt(item.pt || 14);
+        syncFontControlsUI();
+
+        state.textDraft = {
+          imgX: item.x,
+          imgY: item.y,
+          editingBackup: { index, item }
+        };
+        textLiveInput.value = item.text || '';
+        textMiniDelete.style.display = 'inline-block';
         textEditorBox.classList.add('open');
         syncTextEditorVisuals();
         setTimeout(() => textLiveInput.focus(), 10);
       }
 
       function cancelTextDraft() {
+        if (state.textDraft && state.textDraft.editingBackup) {
+          const { index, item } = state.textDraft.editingBackup;
+          state.strokes.splice(Math.min(index, state.strokes.length), 0, item);
+          redrawInk();
+        }
         state.textDraft = null;
         textLiveInput.value = '';
         textEditorBox.classList.remove('open');
+      }
+
+      function deleteActiveTextDraft() {
+        if (!state.textDraft) return;
+        state.textDraft = null;
+        textLiveInput.value = '';
+        textEditorBox.classList.remove('open');
+        state.redoStack = [];
+        redrawInk();
+        showToast('已刪除此文字');
       }
 
       function commitTextDraft() {
@@ -1298,9 +1436,12 @@
         textLiveInput.value = '';
         textEditorBox.classList.remove('open');
 
-        if (!rawText.trim()) return;
+        if (!rawText.trim()) {
+          redrawInk();
+          return;
+        }
 
-        state.strokes.push({
+        const newItem = {
           type: 'text',
           x: draft.imgX,
           y: draft.imgY,
@@ -1309,7 +1450,13 @@
           pt: state.fontPt,
           fontKey: state.fontKey,
           bold: state.fontBold
-        });
+        };
+
+        if (draft.editingBackup) {
+          state.strokes.splice(Math.min(draft.editingBackup.index, state.strokes.length), 0, newItem);
+        } else {
+          state.strokes.push(newItem);
+        }
         state.redoStack = [];
         redrawInk();
       }
@@ -1554,6 +1701,9 @@
 
       function setTool(tool) {
         if (state.textDraft && tool !== 'text') commitTextDraft();
+        state.hoveredTextIdx = -1;
+        viewport.style.cursor = '';
+        previewCtx.clearRect(0, 0, state.imgWidth, state.imgHeight);
         state.tool = tool;
         document.querySelectorAll('[data-tool]').forEach(btn => {
           const isMatch = btn.dataset.tool === tool;
@@ -1788,8 +1938,17 @@
         if (state.tool === 'text') {
           if (state.textDraft) {
             commitTextDraft();
+            const hitAfterCommit = findTextStrokeAt(pt.x, pt.y);
+            if (hitAfterCommit >= 0) {
+              reopenExistingText(hitAfterCommit);
+            }
           } else {
-            openTextEditorAt(pt.x, pt.y);
+            const hitIdx = findTextStrokeAt(pt.x, pt.y);
+            if (hitIdx >= 0) {
+              reopenExistingText(hitIdx);
+            } else {
+              openTextEditorAt(pt.x, pt.y);
+            }
           }
           return;
         }
@@ -1864,6 +2023,17 @@
             pts.push({ x: pt.x, y: pt.y, p: 1 });
           }
           startLaserLoop();
+          return;
+        }
+
+        if (!state.isDrawing && state.tool === 'text' && !state.textDraft) {
+          const pt = clientToImage(e.clientX, e.clientY);
+          const hit = findTextStrokeAt(pt.x, pt.y);
+          if (hit !== state.hoveredTextIdx) {
+            state.hoveredTextIdx = hit;
+            drawHoveredTextBox();
+            viewport.style.cursor = hit >= 0 ? 'pointer' : '';
+          }
           return;
         }
 
@@ -2093,17 +2263,31 @@
       document.querySelectorAll('[data-font]').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.fontKey = btn.dataset.font;
-          document.querySelectorAll('[data-font]').forEach(f => f.classList.remove('active'));
-          btn.classList.add('active');
+          syncFontControlsUI();
           if (state.textDraft) syncTextEditorVisuals();
         });
       });
 
       btnFontBold.addEventListener('click', () => {
         state.fontBold = !state.fontBold;
-        btnFontBold.classList.toggle('active', state.fontBold);
+        syncFontControlsUI();
         if (state.textDraft) syncTextEditorVisuals();
       });
+
+      textMiniFont.addEventListener('click', () => {
+        const idx = FONT_ORDER.indexOf(state.fontKey);
+        state.fontKey = FONT_ORDER[(idx + 1) % FONT_ORDER.length];
+        syncFontControlsUI();
+        if (state.textDraft) syncTextEditorVisuals();
+      });
+
+      textMiniBold.addEventListener('click', () => {
+        state.fontBold = !state.fontBold;
+        syncFontControlsUI();
+        if (state.textDraft) syncTextEditorVisuals();
+      });
+
+      textMiniDelete.addEventListener('click', deleteActiveTextDraft);
 
       textLiveInput.addEventListener('input', () => {
         if (state.textDraft) syncTextEditorVisuals();
